@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --color-violet-yola: #7c3aed;
+  --color-violet-deep: #4c1d95;
+  --color-violet-glow: #a78bfa;
+  --color-bg-void: #07060b;
+  --color-bg-deep: #0d0b14;
+  --color-bg-card: #141120;
+  --color-line: #2a2440;
+  --color-text-main: #eae6f5;
+  --color-text-dim: #9d95b8;
+  --color-accent-gold: #f5c518;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg-void);
+  color: var(--color-text-main);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ── fondo con glow violet ── */
+.bg-void {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124, 58, 237, 0.18), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(124, 58, 237, 0.08), transparent),
+    var(--color-bg-void);
+}
+
+/* ── texto gradiente ── */
+.text-gradient {
+  background: linear-gradient(120deg, #c4b5fd 0%, #a78bfa 35%, #7c3aed 70%, #f5c518 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── animaciones ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fade-up-1 { animation-delay: 0.1s; }
+.fade-up-2 { animation-delay: 0.25s; }
+.fade-up-3 { animation-delay: 0.4s; }
+.fade-up-4 { animation-delay: 0.55s; }
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+.pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+/* ── glass cards ── */
+.glass {
+  background: linear-gradient(160deg, rgba(124, 58, 237, 0.08), rgba(20, 17, 32, 0.6));
+  border: 1px solid var(--color-line);
+  backdrop-filter: blur(12px);
+}
+
+.glass-hover {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.glass-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(167, 139, 250, 0.45);
+  box-shadow: 0 20px 60px -20px rgba(124, 58, 237, 0.35);
+}
+
+/* ── grid pattern ── */
+.grid-pattern {
+  background-image:
+    linear-gradient(rgba(124, 58, 237, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 58, 237, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent);
+}
+
+/* ── scrollbar ── */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-bg-void); }
+::-webkit-scrollbar-thumb { background: #2a2440; border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #3d3560; }

@@ -1,0 +1,72 @@
+---
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/hola-yola', label: 'Demo en vivo' },
+  { href: '/instalar', label: 'Instalar' },
+  { href: '/historia', label: 'Historia' },
+  { href: '/vision', label: 'Visión' },
+  { href: '/auth', label: 'Mi YOLA' },
+];
+---
+
+<header class="fixed top-0 inset-x-0 z-50 border-b border-line/60 bg-bg-void/80 backdrop-blur-xl">
+  <nav class="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2 group">
+      <img src="/favicon.svg" alt="YOLA" width="24" height="24" class="group-hover:rotate-12 transition-transform" />
+      <span class="font-display font-bold tracking-tight text-lg">
+        <span class="text-gradient">NO-OPEN-YOLA</span>
+      </span>
+    </a>
+    <div class="hidden md:flex items-center gap-1">
+      {
+        links.map((l) => (
+          <a
+            href={l.href}
+            class:list={[
+              'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+              Astro.url.pathname === l.href
+                ? 'text-violet-glow bg-violet-yola/10'
+                : 'text-text-dim hover:text-text-main hover:bg-white/5',
+            ]}
+          >
+            {l.label}
+          </a>
+        ))
+      }
+    </div>
+    <div class="flex items-center gap-3">
+      <a
+        href="/instalar"
+        class="hidden sm:inline-flex items-center gap-2 rounded-full bg-violet-yola px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors"
+      >
+        Instalar YOLA
+      </a>
+      <button
+        id="menu-toggle"
+        class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-line text-text-dim"
+        aria-label="Menú"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div id="mobile-menu" class="md:hidden hidden border-t border-line/60 bg-bg-deep/95 backdrop-blur-xl">
+    <div class="px-5 py-3 flex flex-col gap-1">
+      {
+        links.map((l) => (
+          <a href={l.href} class="px-3 py-2.5 rounded-lg text-sm font-medium text-text-dim hover:text-text-main hover:bg-white/5">
+            {l.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  toggle?.addEventListener('click', () => {
+    menu?.classList.toggle('hidden');
+  });
+</script>

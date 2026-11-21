@@ -1,0 +1,219 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base
+  title="Conecta tu YOLA — NO-OPEN-YOLA"
+  description="Conecta tu YOLA: entra con tu correo y administra tu entidad desde el .com — estado POBRE o FELIZ, certificación y storage. Tu data vive en tu máquina."
+>
+  <Nav />
+  <main class="min-h-[80vh] flex items-center justify-center px-5 pt-28 pb-20">
+    <div class="w-full max-w-md">
+      <div class="text-center mb-8">
+        <div class="font-mono text-sm text-violet-glow uppercase tracking-[0.3em] mb-3">El gate</div>
+        <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight">
+          Conecta <span class="text-gradient">tu YOLA</span>
+        </h1>
+        <p class="mt-3 text-text-dim text-sm">
+          Administra tu entidad desde el .com — estado POBRE o FELIZ,
+          certificación y storage. Tu data siempre en tu máquina.
+        </p>
+      </div>
+
+      <div class="glass rounded-3xl p-8">
+        <!-- Login -->
+        <div id="cardLogin">
+          <h2 class="font-display font-bold text-xl mb-1">Entrar</h2>
+          <p class="text-text-dim text-sm mb-6">Con tu correo y contraseña.</p>
+          <form id="formLogin" class="flex flex-col gap-4">
+            <div>
+              <label for="email" class="block text-xs text-text-dim mb-1.5 font-medium">Correo electrónico</label>
+              <input id="email" type="email" placeholder="tu@correo.com" required
+                class="w-full rounded-xl border border-line bg-white/3 px-4 py-3 text-sm text-text-main outline-none focus:border-violet-yola transition-colors" />
+            </div>
+            <div>
+              <label for="password" class="block text-xs text-text-dim mb-1.5 font-medium">Contraseña</label>
+              <input id="password" type="password" placeholder="••••••••" required
+                class="w-full rounded-xl border border-line bg-white/3 px-4 py-3 text-sm text-text-main outline-none focus:border-violet-yola transition-colors" />
+            </div>
+            <p id="msgLogin" class="hidden text-sm rounded-lg px-3 py-2"></p>
+            <button id="btnLogin" type="submit"
+              class="w-full rounded-full bg-violet-yola px-6 py-3 font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
+              Entrar
+            </button>
+          </form>
+          <div class="flex items-center gap-3 my-5">
+            <div class="flex-1 h-px bg-line"></div>
+            <span class="text-xs text-text-dim">o</span>
+            <div class="flex-1 h-px bg-line"></div>
+          </div>
+          <button id="btnGoogle"
+            class="w-full rounded-full border border-line px-6 py-3 font-semibold text-text-main hover:border-violet-glow/60 hover:text-violet-glow transition-colors">
+            Continuar con Google
+          </button>
+          <div class="mt-6 flex items-center justify-between text-sm">
+            <button id="linkSignup" class="text-violet-glow hover:underline">Crear cuenta</button>
+            <button id="linkReset" class="text-text-dim hover:text-text-main transition-colors">Olvidé mi contraseña</button>
+          </div>
+        </div>
+
+        <!-- Signup -->
+        <div id="cardSignup" class="hidden">
+          <h2 class="font-display font-bold text-xl mb-1">Crear cuenta</h2>
+          <p class="text-text-dim text-sm mb-6">Tu YOLA, tu correo, tu control.</p>
+          <form id="formSignup" class="flex flex-col gap-4">
+            <div>
+              <label for="suEmail" class="block text-xs text-text-dim mb-1.5 font-medium">Correo electrónico</label>
+              <input id="suEmail" type="email" placeholder="tu@correo.com" required
+                class="w-full rounded-xl border border-line bg-white/3 px-4 py-3 text-sm text-text-main outline-none focus:border-violet-yola transition-colors" />
+            </div>
+            <div>
+              <label for="suPassword" class="block text-xs text-text-dim mb-1.5 font-medium">Contraseña</label>
+              <input id="suPassword" type="password" placeholder="Mínimo 8 caracteres" required
+                class="w-full rounded-xl border border-line bg-white/3 px-4 py-3 text-sm text-text-main outline-none focus:border-violet-yola transition-colors" />
+            </div>
+            <div>
+              <label for="suConfirm" class="block text-xs text-text-dim mb-1.5 font-medium">Repetir contraseña</label>
+              <input id="suConfirm" type="password" placeholder="Igual que arriba" required
+                class="w-full rounded-xl border border-line bg-white/3 px-4 py-3 text-sm text-text-main outline-none focus:border-violet-yola transition-colors" />
+            </div>
+            <p id="msgSignup" class="hidden text-sm rounded-lg px-3 py-2"></p>
+            <button id="btnSignup" type="submit"
+              class="w-full rounded-full bg-violet-yola px-6 py-3 font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
+              Crear cuenta
+            </button>
+          </form>
+          <div class="mt-5 text-sm">
+            <button id="linkBackLogin" class="text-violet-glow hover:underline">← Ya tengo cuenta</button>
+          </div>
+        </div>
+
+        <!-- Verify -->
+        <div id="cardVerify" class="hidden text-center">
+          <div class="text-4xl mb-4">📬</div>
+          <h2 class="font-display font-bold text-xl mb-2">Revisa tu correo</h2>
+          <p class="text-text-dim text-sm mb-6">Te enviamos un enlace de confirmación.</p>
+          <button id="btnBackVerify" class="text-violet-glow hover:underline text-sm">Volver al login</button>
+        </div>
+
+        <!-- Reset -->
+        <div id="cardReset" class="hidden">
+          <h2 class="font-display font-bold text-xl mb-1">Recuperar contraseña</h2>
+          <p class="text-text-dim text-sm mb-6">Te enviamos un enlace para restablecerla.</p>
+          <form id="formReset" class="flex flex-col gap-4">
+            <div>
+              <label for="reEmail" class="block text-xs text-text-dim mb-1.5 font-medium">Correo electrónico</label>
+              <input id="reEmail" type="email" placeholder="tu@correo.com" required
+                class="w-full rounded-xl border border-line bg-white/3 px-4 py-3 text-sm text-text-main outline-none focus:border-violet-yola transition-colors" />
+            </div>
+            <p id="msgReset" class="hidden text-sm rounded-lg px-3 py-2"></p>
+            <button id="btnReset" type="submit"
+              class="w-full rounded-full bg-violet-yola px-6 py-3 font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
+              Enviar enlace
+            </button>
+          </form>
+          <div class="mt-5 text-sm">
+            <button id="linkBackReset" class="text-violet-glow hover:underline">← Volver al login</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-6 text-center text-xs text-text-dim">
+        ¿Aún no instalas? <a href="/instalar" class="text-violet-glow hover:underline">Empieza gratis — $0</a>
+      </p>
+    </div>
+  </main>
+  <Footer />
+
+  <script>
+    // El gate del .com: Supabase (uso interno del sitio — nunca en productos).
+    const SUPABASE_URL = 'https://bnrhkinzjxedjkmljddr.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_2R1q61DPhFCK5g8_w23Clg_7rqB-dhr';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const $ = (id) => document.getElementById(id);
+    const cards = { login: $('cardLogin'), signup: $('cardSignup'), verify: $('cardVerify'), reset: $('cardReset') };
+    const msgs = { login: $('msgLogin'), signup: $('msgSignup'), reset: $('msgReset') };
+
+    function show(card) {
+      Object.values(cards).forEach((c) => c.classList.add('hidden'));
+      cards[card].classList.remove('hidden');
+    }
+    function msg(kind, text, type = 'info') {
+      const el = msgs[kind];
+      el.textContent = text;
+      el.className = 'text-sm rounded-lg px-3 py-2 ' +
+        (type === 'err' ? 'bg-red-500/10 text-red-400' : type === 'ok' ? 'bg-green-500/10 text-green-400' : 'bg-violet-yola/10 text-violet-glow');
+    }
+    const clearMsg = (kind) => msgs[kind].classList.add('hidden');
+
+    // Sesión activa → panel
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session) window.location.href = '/panel';
+    });
+
+    // Login
+    $('formLogin').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('email').value.trim();
+      const pass = $('password').value;
+      if (!email || !pass) return msg('login', 'Escribe tu correo y contraseña', 'err');
+      const btn = $('btnLogin');
+      btn.disabled = true; btn.textContent = 'Entrando…';
+      const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+      btn.disabled = false; btn.textContent = 'Entrar';
+      if (error) return msg('login', error.message, 'err');
+      window.location.href = '/panel';
+    });
+
+    // Google
+    $('btnGoogle').addEventListener('click', async () => {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin + '/panel' },
+      });
+      if (error) msg('login', 'Error con Google: ' + error.message, 'err');
+    });
+
+    // Signup
+    $('formSignup').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('suEmail').value.trim();
+      const pass = $('suPassword').value;
+      const confirm = $('suConfirm').value;
+      if (!email || !pass || !confirm) return msg('signup', 'Completa todos los campos', 'err');
+      if (pass.length < 8) return msg('signup', 'La contraseña debe tener al menos 8 caracteres', 'err');
+      if (pass !== confirm) return msg('signup', 'Las contraseñas no coinciden', 'err');
+      const btn = $('btnSignup');
+      btn.disabled = true; btn.textContent = 'Creando…';
+      const { error } = await sb.auth.signUp({ email, password: pass });
+      btn.disabled = false; btn.textContent = 'Crear cuenta';
+      if (error) return msg('signup', error.message, 'err');
+      show('verify');
+    });
+
+    // Reset
+    $('formReset').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('reEmail').value.trim();
+      if (!email) return msg('reset', 'Escribe tu correo', 'err');
+      const btn = $('btnReset');
+      btn.disabled = true; btn.textContent = 'Enviando…';
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/panel',
+      });
+      btn.disabled = false; btn.textContent = 'Enviar enlace';
+      if (error) return msg('reset', error.message, 'err');
+      msg('reset', 'Revisa tu correo — te enviamos el enlace', 'ok');
+    });
+
+    // Navegación entre tarjetas
+    $('linkSignup').addEventListener('click', () => { clearMsg('login'); show('signup'); });
+    $('linkReset').addEventListener('click', () => { clearMsg('login'); show('reset'); });
+    $('linkBackLogin').addEventListener('click', () => show('login'));
+    $('linkBackReset').addEventListener('click', () => show('login'));
+    $('btnBackVerify').addEventListener('click', () => show('login'));
+  </script>
+</Base>

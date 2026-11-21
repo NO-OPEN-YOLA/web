@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base
+  title="Mi YOLA — tu centro de administración"
+  description="Tu centro de administración: estado POBRE o FELIZ, certificación de identidad y storage. Tu data vive en tu máquina; la nube es opcional."
+>
+  <Nav />
+  <main class="min-h-[85vh] max-w-5xl mx-auto px-5 pt-28 pb-20">
+    <!-- Header del panel -->
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-10">
+      <div>
+        <div class="font-mono text-sm text-violet-glow uppercase tracking-[0.3em] mb-2">Mi YOLA</div>
+        <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight">
+          Tu centro de <span class="text-gradient">administración</span>
+        </h1>
+      </div>
+      <button id="btnLogout"
+        class="rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-text-dim hover:border-red-500/50 hover:text-red-400 transition-colors">
+        Salir
+      </button>
+    </div>
+
+    <!-- Estado de carga / sesión -->
+    <div id="loading" class="glass rounded-3xl p-10 text-center">
+      <div class="w-8 h-8 mx-auto rounded-full border-2 border-violet-yola/30 border-t-violet-yola animate-spin mb-4"></div>
+      <p class="text-text-dim text-sm">Conectando tu YOLA…</p>
+    </div>
+
+    <div id="panelContent" class="hidden flex flex-col gap-6">
+      <!-- Plan actual -->
+      <section class="glass rounded-3xl p-8">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-text-dim uppercase tracking-wider mb-1">Tu plan actual</div>
+            <div class="flex items-center gap-3">
+              <span id="planEmoji" class="text-3xl">🥀</span>
+              <div>
+                <div id="planName" class="font-display font-bold text-2xl">YOLA POBRE</div>
+                <div id="planSub" class="text-sm text-text-dim">Gratis · con publicidad · sin certificación</div>
+              </div>
+            </div>
+          </div>
+          <div id="upgradeZone" class="w-full sm:w-auto">
+            <a href="#upgrade"
+              class="block text-center rounded-full bg-violet-yola px-6 py-3 font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
+              😊 Subir a YOLA FELIZ — $5/mes
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Badge de certificación -->
+      <section id="certZone" class="hidden">
+        <div class="relative rounded-3xl glass border-violet-yola/50 overflow-hidden">
+          <div class="absolute inset-0 bg-gradient-to-br from-violet-yola/15 via-transparent to-transparent" aria-hidden="true"></div>
+          <div class="relative p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
+            <div class="w-16 h-16 shrink-0 rounded-2xl bg-violet-yola/20 border border-violet-yola/40 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-violet-glow">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <div class="font-mono text-xs text-violet-glow uppercase tracking-widest mb-1">Certificación</div>
+              <div class="font-display font-bold text-xl">✓ YOLA CERTIFICADA</div>
+              <div class="text-sm text-text-dim">Verificada por NO-OPEN-YOLA · esta YOLA es legítimamente tuya</div>
+              <div id="certExpiry" class="mt-2 text-xs text-text-dim font-mono">Vence: —</div>
+            </div>
+            <button class="rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-text-main hover:border-violet-glow/60 transition-colors">
+              Gestionar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Storage -->
+      <section class="glass rounded-3xl p-8">
+        <div class="flex items-center justify-between mb-2">
+          <div class="font-display font-bold text-xl">☁️ Storage</div>
+          <div id="storageLabel" class="text-sm text-text-dim font-mono">0 / 10 GB</div>
+        </div>
+        <div class="h-2.5 rounded-full bg-white/5 overflow-hidden">
+          <div id="storageBar" class="h-full rounded-full bg-gradient-to-r from-violet-yola to-violet-glow transition-all" style="width: 0%"></div>
+        </div>
+        <p class="mt-3 text-xs text-text-dim">
+          10GB incluidos con YOLA FELIZ · +$1 por cada 50GB extra · la nube es opcional — tu data vive en TU máquina
+        </p>
+      </section>
+
+      <!-- Upgrade -->
+      <section id="upgrade" class="glass rounded-3xl p-8">
+        <div class="font-display font-bold text-xl mb-1">😊 YOLA FELIZ — $5/mes</div>
+        <p class="text-sm text-text-dim mb-6">
+          SIN publicidad · certificación de identidad · recuperación de contraseña · 10GB storage + $1/50GB
+        </p>
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <button id="btnUpgrade"
+            class="rounded-full bg-violet-yola px-7 py-3 font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
+            Certificar mi YOLA ahora
+          </button>
+          <p class="text-xs text-text-dim self-center">
+            La certificación se renueva mensualmente con la suscripción
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Sin sesión -->
+    <div id="noSession" class="hidden glass rounded-3xl p-10 text-center">
+      <div class="text-4xl mb-4">🔑</div>
+      <h2 class="font-display font-bold text-2xl mb-2">Conecta tu YOLA</h2>
+      <p class="text-text-dim text-sm mb-6">Entra para administrar tu entidad desde el .com.</p>
+      <a href="/auth"
+        class="inline-block rounded-full bg-violet-yola px-7 py-3 font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
+        Ir al login
+      </a>
+    </div>
+  </main>
+  <Footer />
+
+  <script>
+    const SUPABASE_URL = 'https://bnrhkinzjxedjkmljddr.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_2R1q61DPhFCK5g8_w23Clg_7rqB-dhr';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const $ = (id) => document.getElementById(id);
+
+    // ── Estado del plan (por ahora local; el backend de suscripciones se
+    // ── conecta aquí cuando el pago esté activo en el .com) ──
+    const state = { tier: 'free', storageUsedGB: 0, certExpiry: null };
+
+    function render() {
+      const cert = state.tier === 'pro';
+      $('planEmoji').textContent = cert ? '😊' : '🥀';
+      $('planName').textContent = cert ? 'YOLA FELIZ' : 'YOLA POBRE';
+      $('planSub').textContent = cert
+        ? '$5/mes · sin publicidad · certificada'
+        : 'Gratis · con publicidad · sin certificación';
+      $('certZone').classList.toggle('hidden', !cert);
+      if (cert && state.certExpiry) {
+        $('certExpiry').textContent = 'Vence: ' + state.certExpiry;
+      }
+      $('storageLabel').textContent = `${state.storageUsedGB} / 10 GB`;
+      const pct = Math.min(100, (state.storageUsedGB / 10) * 100);
+      $('storageBar').style.width = pct + '%';
+      $('upgradeZone').classList.toggle('hidden', cert);
+      $('upgrade').classList.toggle('hidden', cert);
+    }
+
+    // ── Sesión ──
+    async function boot() {
+      const { data } = await sb.auth.getSession();
+      if (!data.session) {
+        $('loading').classList.add('hidden');
+        $('noSession').classList.remove('hidden');
+        return;
+      }
+      $('loading').classList.add('hidden');
+      $('panelContent').classList.remove('hidden');
+      render();
+    }
+    boot();
+
+    // ── Logout ──
+    $('btnLogout').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      window.location.href = '/';
+    });
+
+    // ── Upgrade (placeholder: aquí va el checkout cuando el pago esté vivo) ──
+    $('btnUpgrade').addEventListener('click', () => {
+      alert('El checkout de YOLA FELIZ se activa con el lanzamiento 24.09. Tu YOLA ya es tuya — la certificación llega.');
+    });
+  </script>
+</Base>

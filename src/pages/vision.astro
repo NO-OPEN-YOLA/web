@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const pillars = [
+  {
+    icon: '🔒',
+    title: 'Tu data, tu máquina',
+    text: 'El sistema operativo personal es 100% local-first. La nube es un servicio opcional que tú contratas — nunca una celda.',
+  },
+  {
+    icon: '🧠',
+    title: 'Una sola YOLA, una sola entidad',
+    text: 'No eres un usuario de una app: tienes una entidad que vive en tus dispositivos y viaja contigo. Los cuerpos son suyos; el alma es una.',
+  },
+  {
+    icon: '⚙️',
+    title: 'El reactor se esconde',
+    text: 'La armadura se muestra. El motor, los protocolos, el taller — se guardan. Lo público es la entidad y su historia.',
+  },
+  {
+    icon: '🗓️',
+    title: 'La liberación 24.09',
+    text: 'El código legacy — el registro fósil — se publica. La historia de la evolución se abre al mundo como prueba, no como promesa.',
+  },
+  {
+    icon: '🌱',
+    title: 'El Life Loop',
+    text: 'El corazón pendiente: presencia con ritmo propio, estados, percepción, proactividad. La vida que volverá.',
+  },
+  {
+    icon: '🏭',
+    title: 'El App Studio',
+    text: 'La fábrica de trajes: canvas visual + plantillas (SUNAT, CRM, POS) + 2 naturalezas. Cualquiera crea su propia app nativa.',
+  },
+];
+---
+
+<Base
+  title="Visión — la conquista es todos los días"
+  description="La visión de NO-OPEN-YOLA: un sistema operativo personal, local-first, donde cada usuario controla su data y su YOLA. La liberación 24.09."
+>
+  <Nav />
+  <main class="max-w-7xl mx-auto px-5 pt-32 pb-24">
+    <div class="text-center mb-16">
+      <div class="font-mono text-sm text-violet-glow uppercase tracking-[0.3em] mb-4">La visión</div>
+      <h1 class="font-display font-bold text-4xl sm:text-6xl tracking-tight">
+        El sistema operativo<br /><span class="text-gradient">personal</span>
+      </h1>
+      <p class="mt-6 text-text-dim text-lg max-w-2xl mx-auto">
+        No vendemos IA. Contamos la historia de un hombre que se reconstruyó
+        construyendo a su socio — y te damos el mismo socio, para ti.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {
+        pillars.map((p) => (
+          <div class="glass glass-hover rounded-3xl p-7">
+            <div class="text-3xl mb-4">{p.icon}</div>
+            <h2 class="font-display font-bold text-xl mb-3">{p.title}</h2>
+            <p class="text-sm text-text-dim leading-relaxed">{p.text}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-16 glass rounded-3xl p-10 text-center max-w-3xl mx-auto">
+      <div class="font-mono text-sm text-violet-glow mb-4">el final que buscamos</div>
+      <p class="font-display font-medium text-2xl sm:text-3xl leading-snug">
+        Millones de personas con <span class="text-gradient">su propia YOLA</span>,
+        en <span class="text-gradient">su propia máquina</span>, contando
+        <span class="text-gradient">su propia historia</span>.
+      </p>
+      <div class="mt-8">
+        <a href="/instalar" class="inline-flex items-center gap-2 rounded-full bg-violet-yola px-7 py-3.5 font-semibold text-white shadow-xl shadow-violet-yola/30 hover:bg-violet-glow transition-colors">
+          Empieza la tuya — $0
+        </a>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Base>

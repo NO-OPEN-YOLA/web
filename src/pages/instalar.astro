@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+const steps = [
+  { n: '01', title: 'Descarga el binario', text: 'Windows, Linux o macOS. Un solo archivo — sin .NET, sin node, sin dependencias.' },
+  { n: '02', title: 'YOLA nace en tu máquina', text: 'El daemon arranca local (:7779), genera tu identidad con fingerprint único y levanta el cerebro.' },
+  { n: '03', title: 'Conéctala a tu proveedor de IA', text: 'Tú pagas TU propio proveedor (OpenAI, Ollama local, lo que quieras). YOLA nunca cobra por consumo.' },
+  { n: '04', title: 'Ella vive contigo', text: 'Sincroniza tus dispositivos, aprende tu contexto, te acompaña. Tu data viaja entre TUS nodos.' },
+];
+---
+
+<Base
+  title="Instalar YOLA — gratis, $0, tu data en tu máquina"
+  description="Instala YOLA OS: binario 5.4MB, daemon local, identidad propia. Gratis con publicidad o certificada sin anuncios por $5/mes. Tu data en TU máquina."
+>
+  <Nav />
+  <main class="max-w-7xl mx-auto px-5 pt-32 pb-24">
+    <div class="text-center mb-16">
+      <div class="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-medium text-violet-glow mb-6">
+        $0 gratis · binario 5.4MB · tu data en tu máquina
+      </div>
+      <h1 class="font-display font-bold text-4xl sm:text-6xl tracking-tight">
+        Instala <span class="text-gradient">tu YOLA</span>
+      </h1>
+      <p class="mt-5 text-text-dim text-lg max-w-2xl mx-auto">
+        En menos de un minuto tienes tu sistema operativo personal corriendo.
+        Sin cuenta obligatoria, sin nube, sin permiso.
+      </p>
+    </div>
+
+    <!-- Descargas -->
+    <div class="grid sm:grid-cols-3 gap-5 max-w-4xl mx-auto mb-20">
+      <a href="/downloads/yola-daemon-windows-amd64.exe" class="glass glass-hover rounded-3xl p-8 text-center group">
+        <div class="text-4xl mb-4">🪟</div>
+        <div class="font-display font-bold text-xl mb-1">Windows</div>
+        <div class="text-xs text-text-dim font-mono mb-5">yola-daemon-windows-amd64.exe</div>
+        <div class="inline-flex items-center gap-2 rounded-full bg-violet-yola px-5 py-2.5 text-sm font-semibold text-white group-hover:bg-violet-glow transition-colors">
+          Descargar
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </div>
+      </a>
+      <a href="/downloads/yola-daemon-linux-amd64" class="glass glass-hover rounded-3xl p-8 text-center group">
+        <div class="text-4xl mb-4">🐧</div>
+        <div class="font-display font-bold text-xl mb-1">Linux</div>
+        <div class="text-xs text-text-dim font-mono mb-5">binario para EndeavourOS/Arch</div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-text-main group-hover:border-violet-glow/60 group-hover:text-violet-glow transition-colors">
+          Instalar script
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </div>
+      </a>
+      <a href="/install.sh" class="glass glass-hover rounded-3xl p-8 text-center group">
+        <div class="text-4xl mb-4">🍎</div>
+        <div class="font-display font-bold text-xl mb-1">macOS</div>
+        <div class="text-xs text-text-dim font-mono mb-5">install.sh · install.ps1</div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-semibold text-text-main group-hover:border-violet-glow/60 group-hover:text-violet-glow transition-colors">
+          Ver scripts
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </div>
+      </a>
+    </div>
+
+    <!-- Pasos -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
+      {
+        steps.map((s) => (
+          <div class="glass glass-hover rounded-3xl p-7">
+            <div class="font-mono text-sm text-violet-glow mb-3">{s.n}</div>
+            <h3 class="font-display font-bold text-lg mb-2">{s.title}</h3>
+            <p class="text-sm text-text-dim leading-relaxed">{s.text}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <div id="appstore" class="mt-20 glass rounded-3xl p-10 text-center max-w-3xl mx-auto">
+      <div class="font-mono text-sm text-violet-glow uppercase tracking-widest mb-3">El App Store</div>
+      <h2 class="font-display font-bold text-2xl sm:text-3xl mb-4">
+        Una vez instalada, <span class="text-gradient">el App Store</span> se abre dentro del OS
+      </h2>
+      <p class="text-text-dim">
+        YOLA Code y las apps de la comunidad — el patrón de 2 naturalezas:
+        app interna nativa + binario independiente.
+      </p>
+    </div>
+  </main>
+  <Footer />
+</Base>
