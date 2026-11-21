@@ -32,11 +32,11 @@ jobs:
 
       # si-yola depende de @yola/client via file:../yola-client-ts —
       # el SDK debe quedar en el mismo layout que localmente.
+      # SDK público (YOLAbyYOLA): sin token, el GITHUB_TOKEN alcanza.
       - name: Checkout yola-client-ts (SDK local)
         uses: actions/checkout@v4
         with:
-          repository: NO-OPEN-YOLA/yola-client-ts
-          token: ${{ secrets.YOLA_GITHUB_TOKEN }}
+          repository: YOLAbyYOLA/yola-client-ts
           path: yola-client-ts
 
       - name: Setup Bun
