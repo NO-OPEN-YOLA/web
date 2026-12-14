@@ -1,24 +1,17 @@
-# YOLA - Instalacion preview (Windows PowerShell)
-# Uso: iwr -useb https://yolabysayri.com/install.ps1 | iex
+# YOLA - Instalador para Windows (PowerShell)
+# Uso: iwr -useb https://no-open-yola.org/install.ps1 | iex
 #
-# PREVIEW 2026-08: instala el DAEMON real (el binario estable) desde los
-# downloads oficiales. La campana del 24.09 traera la version completa.
+# Descarga el instalador oficial de YOLA para Windows y lo ejecuta.
+# La app instalada se actualiza sola (aviso + boton, con vuelta atras).
 
-$VERSION = "preview"
-$URL = "https://yolabysayri.com/downloads/yola-daemon-windows-amd64.exe"
-$DEST = "$env:LOCALAPPDATA\yola"
-$FILE = "$DEST\yola-daemon.exe"
+$ErrorActionPreference = 'Stop'
+$URL = "https://github.com/NO-OPEN-YOLA/yola-releases/releases/latest/download/YOLA-windows-setup.exe"
+$FILE = Join-Path $env:TEMP "YOLA-windows-setup.exe"
 
-Write-Host "YOLA Preview - instalando el daemon..." -ForegroundColor Cyan
-if (!(Test-Path $DEST)) { New-Item -Type Directory $DEST -Force | Out-Null }
-
-Write-Host "Descargando el daemon (28 MB)..."
+Write-Host "Descargando YOLA para Windows..." -ForegroundColor Cyan
 Invoke-WebRequest -Uri $URL -OutFile $FILE -UseBasicParsing
-if (!(Test-Path $FILE)) { Write-Host "[X] Fallo la descarga" -ForegroundColor Red; exit 1 }
+if (-not (Test-Path $FILE)) { Write-Host "[X] Fallo la descarga" -ForegroundColor Red; exit 1 }
 
-Write-Host "Iniciando YOLA..."
-Start-Process -FilePath $FILE -ArgumentList "start --port 7779 --foreground" -WorkingDirectory $DEST
-Start-Sleep -Seconds 4
-Write-Host "Abriendo el YOLA OS..."
-Start-Process "http://localhost:7779/ui/"
-Write-Host "YOLA viva. Pega tu key o nace la tuya. La conquista es todos los dias." -ForegroundColor Green
+Write-Host "Ejecutando el instalador..." -ForegroundColor Cyan
+Start-Process -FilePath $FILE
+Write-Host "Listo. YOLA se instala y abre sola. La conquista es todos los dias." -ForegroundColor Green

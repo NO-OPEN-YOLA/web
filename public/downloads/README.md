@@ -1,53 +1,35 @@
-# downloads/ — Binarios YOLA
+# downloads/ — descargas
 
-Estado real verificado contra los repositorios (2026-08-09). La regla: **no se
-sirve ningún binario que no exista**. Los binarios oficiales se publican el
-**24.09.2026** en GitHub Releases.
+Aquí ya no se guardan binarios: los instaladores oficiales se publican en
+GitHub Releases (`NO-OPEN-YOLA/yola-releases`) y la web (`/instalar`) los
+enlaza directo. La detección de sistema es en el navegador; los enlaces son
+siempre clics directos a estos archivos.
 
-## Contenido actual
+## Enlaces oficiales (nombres fijos)
 
-| Archivo | Versión | Origen |
+| Plataforma | Archivo | URL |
 |---|---|---|
-| `yola-daemon-0.1.4-windows-amd64.exe` | 0.1.4 | `CUERPOS_YOLA/yola-daemon/target/release/yola-daemon.exe` (build 2026-08-09, Rust) |
+| Windows (instalador) | `YOLA-windows-setup.exe` | `https://github.com/NO-OPEN-YOLA/yola-releases/releases/latest/download/YOLA-windows-setup.exe` |
+| Windows (MSI) | `YOLA-windows.msi` | `https://github.com/NO-OPEN-YOLA/yola-releases/releases/latest/download/YOLA-windows.msi` |
+| Linux (AppImage) | `YOLA-linux.AppImage` | `https://github.com/NO-OPEN-YOLA/yola-releases/releases/download/linux/YOLA-linux.AppImage` |
+| Linux (deb) | `YOLA-linux.deb` | `https://github.com/NO-OPEN-YOLA/yola-releases/releases/download/linux/YOLA-linux.deb` |
+| Android (APK) | `YOLA-android.apk` | `https://github.com/NO-OPEN-YOLA/yola-releases/releases/download/android/YOLA-android.apk` |
 
-`yola-daemon` es el motor (Rust): el engine que orquesta agentes, sesiones y
-la UI. Es el mismo binario que `yola-server` empaqueta en Docker y el que
-`yola-releases` publica como `yola-daemon-win.exe`.
+- **Windows**: cada release estable (`vX.Y.Z`) publica el instalador con su
+  nombre versionado (`YOLA_X.Y.Z_x64-setup.exe`) y además los alias de nombre
+  fijo de la tabla. El feed del autoupdate es
+  `https://github.com/NO-OPEN-YOLA/yola-releases/releases/latest/download/latest.json`.
+- **Linux y Android**: releases rolling (prerelease) `linux` y `android`, que
+  se reemplazan en cada publicación manteniendo el mismo nombre de archivo.
 
-## Binarios que se publicarán en la release 24.09.2026
+## Scripts
 
-Estos repos aún **no producen binario publicado** — se documenta de dónde saldrá cada uno:
+- `install.ps1` — descarga y ejecuta `YOLA-windows-setup.exe`.
+- `install.sh` — Linux x86_64: descarga `YOLA-linux.AppImage` a
+  `~/.local/bin/YOLA-linux.AppImage`, le da permiso de ejecución y la abre.
 
-| Binario | Estado hoy | Dónde se compilará |
-|---|---|---|
-| `yola-cli` | CLI **TypeScript/Bun** (v0.1.4, `bin: yola → dist/cli.js`). Solo fuente, sin binario standalone | `ROSALDEV-SAC/yola-cli` (bun build --compile) |
-| `yola-tui` | **Rust** — solo existe build `target/debug` (artefacto de desarrollo, no release) | `ROSALDEV-SAC/yola-tui` (cargo build --release) |
-| `yola-server` | Sin binario en el repo: es un **wrapper Docker** que empaqueta `yola-daemon` | `ROSALDEV-SAC/yola-server` (imagen Docker) |
-| `yola-daemon` (linux/macos/android) | Solo existe el binario Windows local | CI `ROSALDEV-SAC/yola-daemon` → publica en `yola-releases` |
+## Retirado
 
-## Patrón de URL de la release (GitHub Releases)
-
-```
-https://github.com/ROSALDEV-SAC/<repo>/releases/latest/download/<asset>
-```
-
-Convención de nombres de asset propuesta (coherente con la usada por
-`install.ps1` / `install.sh`):
-
-- `yola-cli-windows-x64.exe` · `yola-cli-windows-arm64.exe`
-- `yola-cli-linux-x64` · `yola-cli-linux-arm64`
-- `yola-cli-macos-x64` · `yola-cli-macos-arm64`
-
-## Retirado (2026-08-09)
-
-| Elemento | Motivo |
-|---|---|
-| `yolaavisa.apk` | No es YOLA — APK sin repositorio en el ecosistema |
-| `yolavigila/` (4 binarios Bun 1.3.14) | Sin repositorio en el ecosistema — binarios huérfanos (~311 MB) |
-| `yola-cli/` (5 binarios Go v0.1.0) | Línea muerta: yola-cli es ahora TypeScript/Bun. Los binarios Go servían un binario que ya no corresponde al estado real |
-
-## Nota para instaladores
-
-`install.ps1` / `install.sh` apuntan al futuro release de GitHub
-(`releases/latest/download`). Si el binario aún no existe, los scripts avisan
-con honestidad y no descargan nada falso.
+- `yola-daemon-0.1.4-windows-amd64.exe` y `yola-daemon-windows-amd64.exe`:
+  daemon viejo (0.1.4), reemplazado por el instalador oficial del desktop.
+  Queda en el historial de git.
