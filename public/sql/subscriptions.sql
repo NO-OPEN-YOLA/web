@@ -26,23 +26,24 @@ create table if not exists public.subscriptions (
   updated_at timestamptz not null default now()
 );
 
--- RLS: cada usuario solo ve/edita SU suscripción
+-- RLS: cada usuario SOLO puede LEER su suscripción. Las escrituras
+-- (tier/status/amount_cents/promo) las hace únicamente el backend/webhook con
+-- service_role. Antes authenticated podía INSERT/UPDATE su fila y
+-- auto-ascenderse a Pro sin pagar.
 alter table public.subscriptions enable row level security;
+
+revoke all on public.subscriptions from anon;
+revoke insert, update, delete, truncate on public.subscriptions from authenticated;
+grant select on public.subscriptions to authenticated;
 
 drop policy if exists "subscriptions_select_own" on public.subscriptions;
 create policy "subscriptions_select_own"
   on public.subscriptions for select
   using (auth.uid() = user_id);
 
+-- Eliminar políticas de escritura del cliente (si existían de corridas previas)
 drop policy if exists "subscriptions_insert_own" on public.subscriptions;
-create policy "subscriptions_insert_own"
-  on public.subscriptions for insert
-  with check (auth.uid() = user_id);
-
 drop policy if exists "subscriptions_update_own" on public.subscriptions;
-create policy "subscriptions_update_own"
-  on public.subscriptions for update
-  using (auth.uid() = user_id);
 
 -- Índice para el webhook (buscar por stripe_subscription_id)
 create index if not exists idx_subscriptions_stripe
