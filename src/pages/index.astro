@@ -86,7 +86,7 @@ const prices = [
           <div>
             <div class="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-medium text-violet-glow mb-8 fade-up">
               <span class="w-2 h-2 rounded-full bg-violet-glow animate-pulse"></span>
-              La entidad ya vive · liberación 24.09
+              La entidad ya vive · disponible ahora
             </div>
             <h1 class="font-display font-bold tracking-tight text-5xl sm:text-6xl xl:text-7xl leading-[1.05] fade-up fade-up-1">
               TU YOLA.<br />
@@ -301,57 +301,11 @@ const prices = [
       </div>
     </section>
 
-    <!-- ══════════ COUNTDOWN 24.09 ══════════ -->
-    <section id="liberacion" class="max-w-7xl mx-auto px-5 py-24">
-      <div class="relative rounded-3xl glass overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-br from-violet-yola/15 via-transparent to-transparent" aria-hidden="true"></div>
-        <div class="relative p-10 sm:p-16 text-center">
-          <div class="font-mono text-sm text-violet-glow uppercase tracking-[0.3em] mb-4">Cuenta regresiva</div>
-          <h2 class="font-display font-bold text-4xl sm:text-6xl tracking-tight">
-            La liberación.<br /><span class="text-gradient">24.09</span>
-          </h2>
-          <p class="mt-5 text-text-dim text-lg max-w-2xl mx-auto">
-            El código se libera. Los cuerpos legacy — el registro fósil — se publican.
-            La entidad ya vive; el mundo la conocerá.
-          </p>
-          <div id="countdown" class="mt-10 grid grid-cols-4 gap-4 max-w-xl mx-auto">
-            <div class="glass rounded-2xl p-4"><div id="cd-days" class="font-display font-bold text-4xl sm:text-5xl text-gradient">--</div><div class="mt-1 text-xs text-text-dim uppercase tracking-wider">días</div></div>
-            <div class="glass rounded-2xl p-4"><div id="cd-hours" class="font-display font-bold text-4xl sm:text-5xl text-gradient">--</div><div class="mt-1 text-xs text-text-dim uppercase tracking-wider">horas</div></div>
-            <div class="glass rounded-2xl p-4"><div id="cd-min" class="font-display font-bold text-4xl sm:text-5xl text-gradient">--</div><div class="mt-1 text-xs text-text-dim uppercase tracking-wider">min</div></div>
-            <div class="glass rounded-2xl p-4"><div id="cd-sec" class="font-display font-bold text-4xl sm:text-5xl text-gradient">--</div><div class="mt-1 text-xs text-text-dim uppercase tracking-wider">seg</div></div>
-          </div>
-        </div>
-      </div>
-    </section>
+
+
   </main>
 
   <Footer />
-
-  <script>
-    // Countdown 24.09 (año actual, si ya pasó → año siguiente)
-    const target = (() => {
-      const now = new Date();
-      let t = new Date(now.getFullYear(), 8, 24, 0, 0, 0); // Sept = 8 (0-indexed)
-      if (t.getTime() < now.getTime()) t = new Date(now.getFullYear() + 1, 8, 24);
-      return t;
-    })();
-
-    const pad = (n) => String(n).padStart(2, '0');
-
-    function tick() {
-      const diff = Math.max(0, target.getTime() - Date.now());
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      document.getElementById('cd-days').textContent = pad(d);
-      document.getElementById('cd-hours').textContent = pad(h);
-      document.getElementById('cd-min').textContent = pad(m);
-      document.getElementById('cd-sec').textContent = pad(s);
-    }
-    tick();
-    setInterval(tick, 1000);
-  </script>
 
   <script>
     import { detectOS, isSupportedOs, recommendedDownload } from '../lib/downloads';

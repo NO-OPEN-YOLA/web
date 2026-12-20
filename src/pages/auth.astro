@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 
 <Base
   title="Conecta tu YOLA — NO-OPEN-YOLA"
-  description="Conecta tu YOLA: entra con tu correo y administra tu entidad desde el .com — estado POBRE o FELIZ, certificación y storage. Tu data vive en tu máquina."
+  description="Conecta tu YOLA: entra con tu correo y administra tu entidad en no-open-yola.org — estado POBRE o FELIZ, certificación y storage. Tu data vive en tu máquina."
 >
   <Nav />
   <main class="min-h-[80vh] flex items-center justify-center px-5 pt-28 pb-20">
@@ -17,7 +17,7 @@ import Footer from '../components/Footer.astro';
           Conecta <span class="text-gradient">tu YOLA</span>
         </h1>
         <p class="mt-3 text-text-dim text-sm">
-          Administra tu entidad desde el .com — estado POBRE o FELIZ,
+          Administra tu entidad desde no-open-yola.org — estado POBRE o FELIZ,
           certificación y storage. Tu data siempre en tu máquina.
         </p>
       </div>
@@ -128,7 +128,7 @@ import Footer from '../components/Footer.astro';
   <Footer />
 
   <script>
-    // El gate del .com: Supabase (uso interno del sitio — nunca en productos).
+    // El gate de la web oficial: Supabase (uso interno del sitio - nunca en productos).
     const SUPABASE_URL = 'https://bnrhkinzjxedjkmljddr.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_2R1q61DPhFCK5g8_w23Clg_7rqB-dhr';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
