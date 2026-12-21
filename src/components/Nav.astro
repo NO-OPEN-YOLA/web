@@ -5,7 +5,6 @@ const links = [
   { href: '/instalar', label: 'Instalar' },
   { href: '/historia', label: 'Historia' },
   { href: '/vision', label: 'Visión' },
-  { href: '/auth', label: 'Mi YOLA' },
 ];
 ---
 
@@ -34,7 +33,13 @@ const links = [
         ))
       }
     </div>
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <a
+        href="/auth"
+        class="hidden sm:inline-flex items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-text-main hover:border-violet-glow/60 hover:text-violet-glow transition-colors"
+      >
+        Iniciar sesión
+      </a>
       <a
         href="/instalar"
         class="hidden sm:inline-flex items-center gap-2 rounded-full bg-violet-yola px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors"
@@ -59,6 +64,9 @@ const links = [
           </a>
         ))
       }
+      <a href="/auth" class="sm:hidden mt-2 inline-flex items-center justify-center rounded-full border border-line px-4 py-2.5 text-sm font-semibold text-text-main hover:border-violet-glow/60 hover:text-violet-glow transition-colors">
+        Iniciar sesión
+      </a>
     </div>
   </div>
 </header>

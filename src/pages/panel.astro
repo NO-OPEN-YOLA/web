@@ -123,9 +123,10 @@ import Footer from '../components/Footer.astro';
   <Footer />
 
   <script>
-    const SUPABASE_URL = 'https://bnrhkinzjxedjkmljddr.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_2R1q61DPhFCK5g8_w23Clg_7rqB-dhr';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    import { supabase } from '../lib/supabase.js';
+    import { resolveNext, redirectWithSession } from '../lib/auth-flow.js';
+
+    const sb = supabase();
     const $ = (id) => document.getElementById(id);
 
     // ── Estado del plan (por ahora local; el backend de suscripciones se
@@ -158,6 +159,14 @@ import Footer from '../components/Footer.astro';
         $('noSession').classList.remove('hidden');
         return;
       }
+      // Puente desde el login con next (historia en .org o handoff a .com)
+      let savedNext = null;
+      try {
+        savedNext = localStorage.getItem('yola.auth.next');
+        localStorage.removeItem('yola.auth.next');
+      } catch { /* storage no disponible */ }
+      const next = resolveNext(savedNext);
+      if (redirectWithSession(data.session, next)) return;
       $('loading').classList.add('hidden');
       $('panelContent').classList.remove('hidden');
       render();

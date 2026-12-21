@@ -128,10 +128,12 @@ import Footer from '../components/Footer.astro';
   <Footer />
 
   <script>
+    import { supabase } from '../lib/supabase.js';
+    import { resolveNext, redirectWithSession } from '../lib/auth-flow.js';
+
     // El gate de la web oficial: Supabase (uso interno del sitio - nunca en productos).
-    const SUPABASE_URL = 'https://bnrhkinzjxedjkmljddr.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_2R1q61DPhFCK5g8_w23Clg_7rqB-dhr';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sb = supabase();
+    const next = resolveNext(new URLSearchParams(window.location.search).get('next'));
 
     const $ = (id) => document.getElementById(id);
     const cards = { login: $('cardLogin'), signup: $('cardSignup'), verify: $('cardVerify'), reset: $('cardReset') };
@@ -149,9 +151,11 @@ import Footer from '../components/Footer.astro';
     }
     const clearMsg = (kind) => msgs[kind].classList.add('hidden');
 
-    // Sesión activa → panel
+    // Sesión activa → next validado (historia) o panel
     sb.auth.getSession().then(({ data }) => {
-      if (data.session) window.location.href = '/panel';
+      if (data.session && !redirectWithSession(data.session, next)) {
+        window.location.href = '/panel';
+      }
     });
 
     // Login
@@ -162,19 +166,26 @@ import Footer from '../components/Footer.astro';
       if (!email || !pass) return msg('login', 'Escribe tu correo y contraseña', 'err');
       const btn = $('btnLogin');
       btn.disabled = true; btn.textContent = 'Entrando…';
-      const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
       btn.disabled = false; btn.textContent = 'Entrar';
       if (error) return msg('login', error.message, 'err');
-      window.location.href = '/panel';
+      if (!redirectWithSession(data.session, next)) window.location.href = '/panel';
     });
 
-    // Google
+    // Google (el next se conserva para después del callback OAuth en /panel)
     $('btnGoogle').addEventListener('click', async () => {
+      try {
+        if (next) localStorage.setItem('yola.auth.next', next.type === 'com' ? next.url : next.url);
+        else localStorage.removeItem('yola.auth.next');
+      } catch { /* storage no disponible */ }
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: window.location.origin + '/panel' },
       });
-      if (error) msg('login', 'Error con Google: ' + error.message, 'err');
+      if (error) {
+        try { localStorage.removeItem('yola.auth.next'); } catch { /* noop */ }
+        msg('login', 'Error con Google: ' + error.message, 'err');
+      }
     });
 
     // Signup
@@ -188,9 +199,10 @@ import Footer from '../components/Footer.astro';
       if (pass !== confirm) return msg('signup', 'Las contraseñas no coinciden', 'err');
       const btn = $('btnSignup');
       btn.disabled = true; btn.textContent = 'Creando…';
-      const { error } = await sb.auth.signUp({ email, password: pass });
+      const { data, error } = await sb.auth.signUp({ email, password: pass });
       btn.disabled = false; btn.textContent = 'Crear cuenta';
       if (error) return msg('signup', error.message, 'err');
+      if (data.session && redirectWithSession(data.session, next)) return;
       show('verify');
     });
 
