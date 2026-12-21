@@ -1,12 +1,20 @@
 {
   "mercadopago_plans": [
     {
+      "id": "yola_feliz_1m",
+      "name": "YOLA FELIZ",
+      "price": "S/ 7",
+      "period": "mes",
+      "tier": "pro",
+      "link": "https://mpago.la/1BZrE3c"
+    },
+    {
       "id": "yola_feliz_1w",
       "name": "YOLA FELIZ - SEMANAL",
       "price": "S/ 77",
       "period": "semana",
       "tier": "pro",
-      "link": ""
+      "link": "https://mpago.la/2LrFahx"
     },
     {
       "id": "yola_feliz_15d",
@@ -14,7 +22,7 @@
       "price": "S/ 120",
       "period": "quincena",
       "tier": "pro",
-      "link": ""
+      "link": "https://mpago.la/2YhVzVp"
     },
     {
       "id": "yola_feliz_1m_170",
@@ -22,15 +30,7 @@
       "price": "S/ 170",
       "period": "mes",
       "tier": "pro",
-      "link": ""
-    },
-    {
-      "id": "yola_feliz_1m",
-      "name": "YOLA FELIZ - 1 MES",
-      "price": "S/ 7",
-      "period": "mes",
-      "tier": "pro",
-      "link": ""
+      "link": "https://mpago.la/1bwW8E1"
     },
     {
       "id": "yola_feliz_2m",
@@ -46,7 +46,7 @@
       "price": "S/ 420",
       "period": "trimestre",
       "tier": "pro",
-      "link": ""
+      "link": "https://mpago.la/33ESh9M"
     },
     {
       "id": "yola_feliz_4m",
@@ -54,7 +54,7 @@
       "price": "S/ 570",
       "period": "cuatrimestre",
       "tier": "pro",
-      "link": ""
+      "link": "https://mpago.la/1ENyRMh"
     },
     {
       "id": "yola_feliz_6m",
@@ -62,7 +62,7 @@
       "price": "S/ 777",
       "period": "semestre",
       "tier": "pro",
-      "link": ""
+      "link": "https://mpago.la/1zr8zUQ"
     }
   ],
   "payoneer_payment_link": ""
