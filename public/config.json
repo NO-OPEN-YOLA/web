@@ -1,6 +1,30 @@
 {
   "mercadopago_plans": [
     {
+      "id": "yola_feliz_1w",
+      "name": "YOLA FELIZ - SEMANAL",
+      "price": "S/ 77",
+      "period": "semana",
+      "tier": "pro",
+      "link": ""
+    },
+    {
+      "id": "yola_feliz_15d",
+      "name": "YOLA FELIZ - QUINCENAL",
+      "price": "S/ 120",
+      "period": "quincena",
+      "tier": "pro",
+      "link": ""
+    },
+    {
+      "id": "yola_feliz_1m_170",
+      "name": "YOLA FELIZ - 1 MES",
+      "price": "S/ 170",
+      "period": "mes",
+      "tier": "pro",
+      "link": ""
+    },
+    {
       "id": "yola_feliz_1m",
       "name": "YOLA FELIZ - 1 MES",
       "price": "S/ 7",
@@ -9,59 +33,35 @@
       "link": ""
     },
     {
-      "id": "yola_dev_1w",
-      "name": "YOLA DEV - SEMANAL",
-      "price": "S/ 77",
-      "period": "semana",
-      "tier": "dev",
-      "link": ""
-    },
-    {
-      "id": "yola_dev_15d",
-      "name": "YOLA DEV - QUINCENAL",
-      "price": "S/ 120",
-      "period": "quincena",
-      "tier": "dev",
-      "link": ""
-    },
-    {
-      "id": "yola_dev_1m",
-      "name": "YOLA DEV - 1 MES",
-      "price": "S/ 170",
-      "period": "mes",
-      "tier": "dev",
-      "link": ""
-    },
-    {
-      "id": "yola_dev_2m",
-      "name": "YOLA DEV - 2 MESES",
+      "id": "yola_feliz_2m",
+      "name": "YOLA FELIZ - 2 MESES",
       "price": "S/ 330",
       "period": "bimestre",
-      "tier": "dev",
+      "tier": "pro",
       "link": ""
     },
     {
-      "id": "yola_dev_3m",
-      "name": "YOLA DEV - 3 MESES",
+      "id": "yola_feliz_3m",
+      "name": "YOLA FELIZ - 3 MESES",
       "price": "S/ 420",
       "period": "trimestre",
-      "tier": "dev",
+      "tier": "pro",
       "link": ""
     },
     {
-      "id": "yola_dev_4m",
-      "name": "YOLA DEV - 4 MESES",
+      "id": "yola_feliz_4m",
+      "name": "YOLA FELIZ - 4 MESES",
       "price": "S/ 570",
       "period": "cuatrimestre",
-      "tier": "dev",
+      "tier": "pro",
       "link": ""
     },
     {
-      "id": "yola_dev_6m",
-      "name": "YOLA DEV - 6 MESES",
+      "id": "yola_feliz_6m",
+      "name": "YOLA FELIZ - 6 MESES",
       "price": "S/ 777",
       "period": "semestre",
-      "tier": "dev",
+      "tier": "pro",
       "link": ""
     }
   ],
