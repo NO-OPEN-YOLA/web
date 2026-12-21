@@ -30,6 +30,17 @@ import Footer from '../components/Footer.astro';
       <p class="text-text-dim text-sm">Conectando tu YOLA…</p>
     </div>
 
+    <!-- Error de conexión / Supabase (no confundir con YOLA POBRE) -->
+    <div id="panelError" class="hidden glass rounded-3xl p-10 text-center">
+      <div class="text-4xl mb-4">⚠️</div>
+      <h2 class="font-display font-bold text-2xl mb-2">No se pudo cargar tu YOLA</h2>
+      <p id="panelErrorMsg" class="text-text-dim text-sm mb-6">Revisá tu conexión e intentá de nuevo.</p>
+      <button id="btnRetryBoot" type="button"
+        class="rounded-full bg-violet-yola px-7 py-3 font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
+        Reintentar
+      </button>
+    </div>
+
     <div id="panelContent" class="hidden flex flex-col gap-6">
       <!-- Plan actual -->
       <section class="glass rounded-3xl p-8">
@@ -122,6 +133,10 @@ import Footer from '../components/Footer.astro';
           </div>
           <div id="mpPlans" class="grid sm:grid-cols-2 gap-3"></div>
           <p id="mpNoPlans" class="text-xs text-amber-300">Cargando planes de MercadoPago…</p>
+          <button id="btnRetryPayConfig" type="button"
+            class="hidden self-start rounded-full border border-line px-4 py-2 text-xs font-semibold text-text-main hover:border-violet-glow/60 transition-colors">
+            Reintentar cargar planes
+          </button>
           <div class="rounded-2xl border border-line bg-white/5 p-4 flex flex-col gap-2">
             <div class="font-semibold text-sm text-text-main">¿Empresa o caso especial? Pago manual por Payoneer</div>
             <p class="text-xs text-text-dim">
@@ -191,15 +206,27 @@ import Footer from '../components/Footer.astro';
     let MP_PLANS = [];
     let SPECIAL_PAY_LINK = '';
     let selectedPlan = null;
+    let payConfigState = 'loading'; // loading | ok | error
+    let payConfigError = '';
 
     async function loadPayConfig() {
+      payConfigState = 'loading';
+      payConfigError = '';
       try {
         const r = await fetch('/config.json', { cache: 'no-store' });
-        if (!r.ok) return;
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const cfg = await r.json();
         MP_PLANS = Array.isArray(cfg.mercadopago_plans) ? cfg.mercadopago_plans : [];
         SPECIAL_PAY_LINK = String(cfg.payoneer_payment_link || '').trim();
-      } catch { /* sin config: se muestra aviso honesto */ }
+        payConfigState = 'ok';
+        return { ok: true };
+      } catch (err) {
+        MP_PLANS = [];
+        SPECIAL_PAY_LINK = '';
+        payConfigState = 'error';
+        payConfigError = err?.message || 'error de red';
+        return { ok: false, error: err };
+      }
     }
 
     // Estado real: la suscripción/autorización se lee SIEMPRE de Supabase
@@ -253,15 +280,40 @@ import Footer from '../components/Footer.astro';
       const box = $('mpPlans');
       const noPlans = $('mpNoPlans');
       const tpl = $('mpPlanTpl');
+      const retryBtn = $('btnRetryPayConfig');
       const selectedEl = $('paySelected');
       if (!box || !noPlans || !tpl) return;
       applySpecialLink();
       box.innerHTML = '';
+      if (retryBtn) retryBtn.classList.add('hidden');
+
+      if (payConfigState === 'loading') {
+        noPlans.textContent = 'Cargando planes de MercadoPago…';
+        noPlans.className = 'text-xs text-text-dim';
+        noPlans.classList.remove('hidden');
+        renderSelectedPlan();
+        return;
+      }
+      if (payConfigState === 'error') {
+        noPlans.textContent =
+          'No se pudieron cargar los planes de MercadoPago' +
+          (payConfigError ? ` (${payConfigError})` : '') +
+          '. Revisá tu conexión e intentá de nuevo.';
+        noPlans.className = 'text-xs text-red-400';
+        noPlans.classList.remove('hidden');
+        if (retryBtn) retryBtn.classList.remove('hidden');
+        if (selectedPlan && selectedPlan.provider !== 'payoneer') selectedPlan = null;
+        if (selectedEl && selectedPlan?.provider !== 'payoneer') selectedEl.textContent = '';
+        renderSelectedPlan();
+        return;
+      }
+
       const available = (MP_PLANS || []).filter(
         (p) => p && typeof p.link === 'string' && /^https:\/\//i.test(p.link.trim()),
       );
       if (!available.length) {
         noPlans.textContent = 'Los links de MercadoPago aún no están cargados. El dueño los está configurando.';
+        noPlans.className = 'text-xs text-amber-300';
         noPlans.classList.remove('hidden');
         if (selectedPlan?.provider !== 'payoneer' && selectedEl) selectedEl.textContent = '';
         renderSelectedPlan();
@@ -344,7 +396,7 @@ import Footer from '../components/Footer.astro';
       state.user = session.user || null;
       state.pending = state.user?.user_metadata?.yola_payment_request || null;
       const uid = state.user?.id;
-      if (!uid) return;
+      if (!uid) return { ok: false, error: new Error('la sesión no tiene usuario') };
       try {
         const { data: sub, error } = await sb
           .from('subscriptions')
@@ -353,53 +405,94 @@ import Footer from '../components/Footer.astro';
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
-        if (!error && sub) {
-          state.tier = sub.tier || 'free';
-          state.status = sub.status || 'free';
-          state.certExpiry = sub.current_period_end
-            ? new Date(sub.current_period_end).toLocaleDateString('es-PE')
-            : null;
-        }
-      } catch { /* sin red/RLS: fallback YOLA POBRE */ }
+        if (error) throw error;
+        state.tier = sub?.tier || 'free';
+        state.status = sub?.status || 'free';
+        state.certExpiry = sub?.current_period_end
+          ? new Date(sub.current_period_end).toLocaleDateString('es-PE')
+          : null;
+      } catch (err) {
+        // Error de red/RLS/Supabase: NO es YOLA POBRE; se muestra error con reintento.
+        return { ok: false, error: err };
+      }
       try {
-        const { data: usage } = await sb
+        const { data: usage, error: usageError } = await sb
           .from('storage_usage')
           .select('used_bytes')
           .eq('user_id', uid)
           .maybeSingle();
+        if (usageError) throw usageError;
         const bytes = Number(usage?.used_bytes || 0);
         state.storageUsedGB = bytes > 0 ? Number((bytes / (1024 ** 3)).toFixed(2)) : 0;
-      } catch { /* storage opcional */ }
+      } catch { /* storage opcional: no invalida el plan */ }
+      return { ok: true };
+    }
+
+    // ── Vistas: loading / panel / sin sesión / error ──
+    const VIEWS = ['loading', 'panelContent', 'noSession', 'panelError'];
+    function showView(id) {
+      VIEWS.forEach((v) => $(v)?.classList.toggle('hidden', v !== id));
+    }
+    function showPanelError(text) {
+      const el = $('panelErrorMsg');
+      if (el) el.textContent = text || 'Revisá tu conexión e intentá de nuevo.';
+      showView('panelError');
     }
 
     // ── Sesión ──
     async function boot() {
-      const { data } = await sb.auth.getSession();
-      if (!data.session) {
-        $('loading').classList.add('hidden');
-        $('noSession').classList.remove('hidden');
-        return;
-      }
-      // Puente desde el login con next (historia en .org o handoff a .com)
-      let savedNext = null;
+      const retryBtn = $('btnRetryBoot');
+      if (retryBtn) { retryBtn.disabled = true; retryBtn.textContent = 'Reintentando…'; }
+      showView('loading');
       try {
-        savedNext = localStorage.getItem('yola.auth.next');
-        localStorage.removeItem('yola.auth.next');
-      } catch { /* storage no disponible */ }
-      const next = resolveNext(savedNext);
-      if (redirectWithSession(data.session, next)) return;
-      await loadPayConfig();
-      await loadPlan(data.session);
-      $('loading').classList.add('hidden');
-      $('panelContent').classList.remove('hidden');
-      render();
+        const { data, error } = await sb.auth.getSession();
+        if (error) throw error;
+        if (!data?.session) {
+          showView('noSession');
+          return;
+        }
+        // Puente desde el login con next (historia en .org o handoff a .com)
+        let savedNext = null;
+        try {
+          savedNext = localStorage.getItem('yola.auth.next');
+          localStorage.removeItem('yola.auth.next');
+        } catch { /* storage no disponible */ }
+        const next = resolveNext(savedNext);
+        if (redirectWithSession(data.session, next)) return;
+        await loadPayConfig();
+        const planResult = await loadPlan(data.session);
+        if (!planResult.ok) {
+          const detail = planResult.error?.message ? ` (${planResult.error.message})` : '';
+          showPanelError('No se pudo leer tu plan desde Supabase' + detail + '. Revisá tu conexión e intentá de nuevo.');
+          return;
+        }
+        render();
+        showView('panelContent');
+      } catch (err) {
+        const detail = err?.message ? ` (${err.message})` : '';
+        showPanelError('No se pudo conectar con tu cuenta' + detail + '. Revisá tu conexión e intentá de nuevo.');
+      } finally {
+        if (retryBtn) { retryBtn.disabled = false; retryBtn.textContent = 'Reintentar'; }
+        // Nunca dejar el spinner colgado (p. ej. si falla la red o hay redirección).
+        $('loading')?.classList.add('hidden');
+      }
     }
+    $('btnRetryBoot')?.addEventListener('click', () => { boot(); });
     boot();
 
     // ── Logout ──
     $('btnLogout').addEventListener('click', async () => {
-      await sb.auth.signOut();
-      window.location.href = '/';
+      const btn = $('btnLogout');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saliendo…'; }
+      try {
+        const { error } = await sb.auth.signOut();
+        if (error) console.warn('[logout]', error.message || error);
+      } catch (err) {
+        console.warn('[logout]', err?.message || err);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Salir'; }
+        window.location.href = '/';
+      }
     });
 
     // ── Upgrade / suscripción con MercadoPago ──
@@ -407,7 +500,20 @@ import Footer from '../components/Footer.astro';
       const panel = $('payPanel');
       panel.classList.toggle('hidden');
       if (!panel.classList.contains('hidden')) {
-        renderSelectedPlan();
+        renderPlans();
+      }
+    });
+
+    $('btnRetryPayConfig')?.addEventListener('click', async () => {
+      const btn = $('btnRetryPayConfig');
+      if (btn) { btn.disabled = true; btn.textContent = 'Reintentando…'; }
+      payConfigState = 'loading';
+      renderPlans();
+      try {
+        await loadPayConfig();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Reintentar cargar planes'; }
+        renderPlans();
       }
     });
 

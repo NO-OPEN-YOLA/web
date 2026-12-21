@@ -156,7 +156,7 @@ import Footer from '../components/Footer.astro';
       if (data.session && !redirectWithSession(data.session, next)) {
         window.location.href = '/panel';
       }
-    });
+    }).catch(() => { /* sin sesión recuperable: queda el login visible */ });
 
     // Login
     $('formLogin').addEventListener('submit', async (e) => {
@@ -166,25 +166,40 @@ import Footer from '../components/Footer.astro';
       if (!email || !pass) return msg('login', 'Escribe tu correo y contraseña', 'err');
       const btn = $('btnLogin');
       btn.disabled = true; btn.textContent = 'Entrando…';
-      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
-      btn.disabled = false; btn.textContent = 'Entrar';
-      if (error) return msg('login', error.message, 'err');
-      if (!redirectWithSession(data.session, next)) window.location.href = '/panel';
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+        if (error) return msg('login', error.message, 'err');
+        if (!redirectWithSession(data.session, next)) window.location.href = '/panel';
+      } catch (err) {
+        msg('login', 'No se pudo iniciar sesión: ' + (err?.message || 'error de red'), 'err');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Entrar';
+      }
     });
 
     // Google (el next se conserva para después del callback OAuth en /panel)
     $('btnGoogle').addEventListener('click', async () => {
+      const btn = $('btnGoogle');
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Conectando con Google…';
       try {
-        if (next) localStorage.setItem('yola.auth.next', next.type === 'com' ? next.url : next.url);
-        else localStorage.removeItem('yola.auth.next');
-      } catch { /* storage no disponible */ }
-      const { error } = await sb.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: window.location.origin + '/panel' },
-      });
-      if (error) {
+        try {
+          if (next) localStorage.setItem('yola.auth.next', next.type === 'com' ? next.url : next.url);
+          else localStorage.removeItem('yola.auth.next');
+        } catch { /* storage no disponible */ }
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + '/panel' },
+        });
+        if (error) {
+          try { localStorage.removeItem('yola.auth.next'); } catch { /* noop */ }
+          msg('login', 'Error con Google: ' + error.message, 'err');
+        }
+      } catch (err) {
         try { localStorage.removeItem('yola.auth.next'); } catch { /* noop */ }
-        msg('login', 'Error con Google: ' + error.message, 'err');
+        msg('login', 'Error con Google: ' + (err?.message || 'error de red'), 'err');
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
       }
     });
 
@@ -199,11 +214,16 @@ import Footer from '../components/Footer.astro';
       if (pass !== confirm) return msg('signup', 'Las contraseñas no coinciden', 'err');
       const btn = $('btnSignup');
       btn.disabled = true; btn.textContent = 'Creando…';
-      const { data, error } = await sb.auth.signUp({ email, password: pass });
-      btn.disabled = false; btn.textContent = 'Crear cuenta';
-      if (error) return msg('signup', error.message, 'err');
-      if (data.session && redirectWithSession(data.session, next)) return;
-      show('verify');
+      try {
+        const { data, error } = await sb.auth.signUp({ email, password: pass });
+        if (error) return msg('signup', error.message, 'err');
+        if (data.session && redirectWithSession(data.session, next)) return;
+        show('verify');
+      } catch (err) {
+        msg('signup', 'No se pudo crear la cuenta: ' + (err?.message || 'error de red'), 'err');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Crear cuenta';
+      }
     });
 
     // Reset
@@ -213,12 +233,17 @@ import Footer from '../components/Footer.astro';
       if (!email) return msg('reset', 'Escribe tu correo', 'err');
       const btn = $('btnReset');
       btn.disabled = true; btn.textContent = 'Enviando…';
-      const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + '/panel',
-      });
-      btn.disabled = false; btn.textContent = 'Enviar enlace';
-      if (error) return msg('reset', error.message, 'err');
-      msg('reset', 'Revisa tu correo — te enviamos el enlace', 'ok');
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + '/panel',
+        });
+        if (error) return msg('reset', error.message, 'err');
+        msg('reset', 'Revisa tu correo — te enviamos el enlace', 'ok');
+      } catch (err) {
+        msg('reset', 'No se pudo enviar el enlace: ' + (err?.message || 'error de red'), 'err');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Enviar enlace';
+      }
     });
 
     // Navegación entre tarjetas

@@ -91,7 +91,7 @@ create or replace function public.activate_subscription(
   p_amount_cents int default 700,
   p_period_end timestamptz default null,
   p_provider text default 'mercadopago'
-) returns void language plpgsql security definer as $$
+) returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.role() <> 'service_role' then
     raise exception 'forbidden: only service_role can activate subscriptions';
@@ -111,3 +111,5 @@ begin
 end $$;
 
 revoke all on function public.activate_subscription(uuid, text, text, int, timestamptz, text) from public;
+revoke all on function public.activate_subscription(uuid, text, text, int, timestamptz, text) from anon, authenticated;
+grant execute on function public.activate_subscription(uuid, text, text, int, timestamptz, text) to service_role;
