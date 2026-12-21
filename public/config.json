@@ -2,7 +2,7 @@
   "mercadopago_plans": [
     {
       "id": "yola_feliz_1m",
-      "name": "YOLA FELIZ",
+      "name": "YOLA FELIZ - PRIMER MES (USUARIOS NUEVOS)",
       "price": "S/ 7",
       "period": "mes",
       "tier": "pro",
@@ -38,7 +38,7 @@
       "price": "S/ 330",
       "period": "bimestre",
       "tier": "pro",
-      "link": ""
+      "link": "https://mpago.la/1VQgXfp"
     },
     {
       "id": "yola_feliz_3m",

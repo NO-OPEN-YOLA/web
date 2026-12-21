@@ -1,6 +1,6 @@
 -- ══════════════════════════════════════════════════════════════
 -- YOLA Pro — tabla de suscripciones (pegado en Supabase SQL Editor)
--- Modelo: YOLA FELIZ S/ 7/mes vía MercadoPago (suscripción manual verificada)
+-- Modelo: YOLA FELIZ vía MercadoPago (primer mes S/ 7 para usuarios nuevos; mensual regular S/ 170) · suscripción manual verificada
 -- Suscripción POR ALMA (una cuenta .com cubre todos sus cuerpos)
 -- ══════════════════════════════════════════════════════════════
 
@@ -15,9 +15,9 @@ create table if not exists public.subscriptions (
   tier text not null default 'free',
   -- active | past_due | canceled | trialing
   status text not null default 'active',
-  -- precio acordado en centavos (700 = S/ 7/mes YOLA FELIZ)
+  -- precio acordado en centavos (700 = S/ 7 primer mes promocional; 17000 = S/ 170/mes regular)
   amount_cents int not null default 700,
-  -- promo lanzamiento: se mantiene $1 hasta que expire este campo
+  -- promo vigente hasta que expire este campo (opcional)
   promo_ends_at timestamptz,
   current_period_start timestamptz not null default now(),
   current_period_end timestamptz,
@@ -72,12 +72,15 @@ create or replace view public.my_subscription as
 -- ══════════════════════════════════════════════════════════════
 
 -- ══════════════════════════════════════════════════════════════════════
--- 0.1.57 · Activación manual YOLA FELIZ (S/ 7/mes, MercadoPago) por el dueño
+-- 0.1.57 · Activación manual YOLA FELIZ (MercadoPago) por el dueño
 -- Flujo: el usuario paga por MercadoPago y envía su solicitud (se guarda
 -- en auth.users.user_metadata.yola_payment_request). El dueño verifica el pago
 -- y ejecuta esta función con service_role (Dashboard → Edge/SQL con service
 -- role o RPC usando la service_role key):
---   select public.activate_subscription('<user_uuid>', 'pro', 'active', 500, now() + interval '1 month');
+--   primer mes (usuarios nuevos, S/ 7):
+--   select public.activate_subscription('<user_uuid>', 'pro', 'active', 700, now() + interval '1 month');
+--   mes regular (S/ 170):
+--   select public.activate_subscription('<user_uuid>', 'pro', 'active', 17000, now() + interval '1 month');
 -- ══════════════════════════════════════════════════════════════════════
 create unique index if not exists subscriptions_user_id_key on public.subscriptions (user_id);
 
