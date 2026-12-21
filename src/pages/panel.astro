@@ -432,8 +432,9 @@ import Footer from '../components/Footer.astro';
         return;
       }
       const note = $('payNote').value.trim();
+      const paidProvider = selectedPlan.provider || 'mercadopago';
       const req = {
-        provider: selectedPlan.provider || 'mercadopago',
+        provider: paidProvider,
         plan_id: selectedPlan.id || '',
         plan_name: selectedPlan.name || '',
         tier: selectedPlan.tier || 'pro',
@@ -456,7 +457,7 @@ import Footer from '../components/Footer.astro';
         renderSelectedPlan();
         renderPending();
         setPayMsg(
-          selectedPlan.provider === 'payoneer'
+          paidProvider === 'payoneer'
             ? 'Solicitud especial registrada. El dueño coordinará el pago manual y activará tu plan.'
             : 'Aviso enviado. El dueño verificará el pago en MercadoPago y activará tu plan.',
           'ok',
