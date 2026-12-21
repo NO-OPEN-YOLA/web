@@ -1,6 +1,6 @@
 -- ══════════════════════════════════════════════════════════════
 -- YOLA Pro — tabla de suscripciones (pegado en Supabase SQL Editor)
--- Modelo: $1/mes promo lanzamiento → $2/mes oficial (24/09)
+-- Modelo: YOLA FELIZ S/ 7/mes vía MercadoPago (suscripción manual verificada)
 -- Suscripción POR ALMA (una cuenta .com cubre todos sus cuerpos)
 -- ══════════════════════════════════════════════════════════════
 
@@ -15,8 +15,8 @@ create table if not exists public.subscriptions (
   tier text not null default 'free',
   -- active | past_due | canceled | trialing
   status text not null default 'active',
-  -- precio acordado en centavos (500 = $5/mes YOLA FELIZ)
-  amount_cents int not null default 500,
+  -- precio acordado en centavos (700 = S/ 7/mes YOLA FELIZ)
+  amount_cents int not null default 700,
   -- promo lanzamiento: se mantiene $1 hasta que expire este campo
   promo_ends_at timestamptz,
   current_period_start timestamptz not null default now(),
@@ -72,8 +72,8 @@ create or replace view public.my_subscription as
 -- ══════════════════════════════════════════════════════════════
 
 -- ══════════════════════════════════════════════════════════════════════
--- 0.1.57 · Activación manual YOLA FELIZ ($5/mes) por el dueño
--- Flujo: el usuario transfiere por Payoneer y envía su solicitud (se guarda
+-- 0.1.57 · Activación manual YOLA FELIZ (S/ 7/mes, MercadoPago) por el dueño
+-- Flujo: el usuario paga por MercadoPago y envía su solicitud (se guarda
 -- en auth.users.user_metadata.yola_payment_request). El dueño verifica el pago
 -- y ejecuta esta función con service_role (Dashboard → Edge/SQL con service
 -- role o RPC usando la service_role key):
@@ -85,9 +85,9 @@ create or replace function public.activate_subscription(
   uid uuid,
   p_tier text default 'pro',
   p_status text default 'active',
-  p_amount_cents int default 500,
+  p_amount_cents int default 700,
   p_period_end timestamptz default null,
-  p_provider text default 'payoneer'
+  p_provider text default 'mercadopago'
 ) returns void language plpgsql security definer as $$
 begin
   if auth.role() <> 'service_role' then

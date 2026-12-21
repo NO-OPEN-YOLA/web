@@ -47,7 +47,7 @@ import Footer from '../components/Footer.astro';
           <div id="upgradeZone" class="w-full sm:w-auto">
             <a href="#upgrade"
               class="block text-center rounded-full bg-violet-yola px-6 py-3 font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
-              😊 Subir a YOLA FELIZ — $5/mes
+              😊 Subir a YOLA FELIZ — S/ 7/mes
             </a>
           </div>
         </div>
@@ -87,15 +87,15 @@ import Footer from '../components/Footer.astro';
           <div id="storageBar" class="h-full rounded-full bg-gradient-to-r from-violet-yola to-violet-glow transition-all" style="width: 0%"></div>
         </div>
         <p class="mt-3 text-xs text-text-dim">
-          10GB incluidos con YOLA FELIZ · +$1 por cada 50GB extra · la nube es opcional — tu data vive en TU máquina
+          10GB incluidos con YOLA FELIZ · ampliaciones a coordinar · la nube es opcional — tu data vive en TU máquina
         </p>
       </section>
 
       <!-- Upgrade -->
       <section id="upgrade" class="glass rounded-3xl p-8">
-        <div class="font-display font-bold text-xl mb-1">😊 YOLA FELIZ — $5/mes</div>
+        <div class="font-display font-bold text-xl mb-1">😊 YOLA FELIZ — S/ 7/mes</div>
         <p class="text-sm text-text-dim mb-6">
-          SIN publicidad · certificación de identidad · recuperación de contraseña · 10GB storage + $1/50GB
+          SIN publicidad · certificación de identidad · recuperación de contraseña · 10GB storage
         </p>
         <div class="flex flex-col gap-3 sm:flex-row">
           <button id="btnUpgrade"
@@ -103,35 +103,59 @@ import Footer from '../components/Footer.astro';
             Certificar mi YOLA ahora
           </button>
           <p class="text-xs text-text-dim self-center">
-            La certificación se renueva mensualmente con la suscripción
+            Planes mensuales y de desarrollo con MercadoPago
           </p>
         </div>
 
-        <!-- Checkout manual Payoneer ($5/mes) -->
+        <!-- Suscripción MercadoPago -->
         <div id="payPanel" class="hidden mt-6 border-t border-line/60 pt-6 flex flex-col gap-4">
           <div>
-            <div class="font-semibold text-sm text-text-main">Pago manual por Payoneer — $5/mes</div>
+            <div class="font-semibold text-sm text-text-main">Suscripción con MercadoPago</div>
             <p class="text-xs text-text-dim mt-1">
-              Transferí $5 USD y enviá la solicitud. El dueño verifica el pago y activa tu
-              certificación (se renueva mes a mes). La suscripción se lee de Supabase;
-              esta solicitud solo avisa para la verificación manual.
+              YOLA FELIZ S/ 7/mes · YOLA DEV desde S/ 77/semana. Elegí tu plan, pagá en
+              MercadoPago y avisá al dueño para activar tu certificación. El plan activo se lee
+              de Supabase; este aviso no activa nada por sí solo.
             </p>
           </div>
-          <a id="payLink" href="#" target="_blank" rel="noopener"
-            class="hidden w-fit items-center rounded-full bg-violet-yola px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
-            Ir al enlace de pago Payoneer
-          </a>
-          <p id="payNoLink" class="hidden text-xs text-amber-300">
-            El enlace de pago aún no está configurado. Enviá tu solicitud y el dueño te contacta para coordinar.
-          </p>
-          <form id="formPay" class="flex flex-col gap-3">
-            <input id="payNote" type="text" maxlength="200" placeholder="Nota / referencia de la transferencia (opcional)"
+          <div id="mpPlans" class="grid sm:grid-cols-2 gap-3"></div>
+          <p id="mpNoPlans" class="text-xs text-amber-300">Cargando planes de MercadoPago…</p>
+          <div class="rounded-2xl border border-line bg-white/5 p-4 flex flex-col gap-2">
+            <div class="font-semibold text-sm text-text-main">¿Empresa o caso especial? Pago manual por Payoneer</div>
+            <p class="text-xs text-text-dim">
+              Reservado para negocios o casos que lo requieran (B2B, fuera de MercadoPago).
+              Coordinamos el monto y el dueño activa el plan manualmente.
+            </p>
+            <div class="flex flex-wrap gap-3 items-center">
+              <a id="specialPayLink" href="#" target="_blank" rel="noopener"
+                class="items-center rounded-full border border-line px-4 py-2 text-xs font-semibold text-text-main hover:border-violet-glow/60 transition-colors">
+                Ir al enlace Payoneer
+              </a>
+              <button id="btnSpecialRequest" type="button"
+                class="rounded-full border border-line px-4 py-2 text-xs font-semibold text-text-main hover:border-violet-glow/60 transition-colors">
+                Solicitud de pago especial
+              </button>
+              <a href="https://github.com/NO-OPEN-YOLA/yola/issues/new?title=Pago%20especial%20YOLA" target="_blank" rel="noopener"
+                class="text-xs text-text-dim hover:text-violet-glow transition-colors">Escribir al dueño</a>
+            </div>
+          </div>
+          <template id="mpPlanTpl">
+            <div class="rounded-2xl border border-line bg-white/5 p-4 flex flex-col gap-2">
+              <div class="font-display font-bold text-base text-text-main" data-plan-name></div>
+              <div class="text-sm font-semibold text-violet-glow" data-plan-price></div>
+              <a href="#" target="_blank" rel="noopener"
+                class="mt-1 inline-flex w-fit items-center rounded-full bg-violet-yola px-4 py-2 text-xs font-semibold text-white hover:bg-violet-glow transition-colors"
+                data-plan-link>Suscribirme en MercadoPago</a>
+            </div>
+          </template>
+          <p id="paySelected" class="text-xs text-text-dim"></p>
+          <form id="formPay" class="hidden flex flex-col gap-3">
+            <input id="payNote" type="text" maxlength="200" placeholder="Nota / N° de operación de MercadoPago (opcional)"
               class="w-full rounded-xl border border-line bg-white/5 px-4 py-3 text-sm text-text-main outline-none focus:border-violet-yola transition-colors" />
             <p id="payMsg" class="hidden text-sm rounded-lg px-3 py-2"></p>
             <div class="flex flex-wrap gap-3 items-center">
               <button id="btnPayConfirm" type="submit"
                 class="rounded-full border border-violet-yola/60 bg-violet-yola/15 px-5 py-2.5 text-sm font-semibold text-violet-glow hover:bg-violet-yola/25 transition-colors">
-                Ya pagué — enviar solicitud
+                Ya pagué — avisar al dueño
               </button>
               <a href="/donar" class="text-xs text-text-dim hover:text-violet-glow transition-colors">o apoyar el proyecto</a>
             </div>
@@ -161,14 +185,17 @@ import Footer from '../components/Footer.astro';
     const sb = supabase();
     const $ = (id) => document.getElementById(id);
 
-    let PAY_LINK = (import.meta.env.PUBLIC_PAYONEER_PAYMENT_LINK || '').trim();
+    let MP_PLANS = [];
+    let SPECIAL_PAY_LINK = '';
+    let selectedPlan = null;
+
     async function loadPayConfig() {
-      if (PAY_LINK) return;
       try {
         const r = await fetch('/config.json', { cache: 'no-store' });
         if (!r.ok) return;
         const cfg = await r.json();
-        PAY_LINK = String(cfg.payoneer_payment_link || '').trim();
+        MP_PLANS = Array.isArray(cfg.mercadopago_plans) ? cfg.mercadopago_plans : [];
+        SPECIAL_PAY_LINK = String(cfg.payoneer_payment_link || '').trim();
       } catch { /* sin config: se muestra aviso honesto */ }
     }
 
@@ -203,17 +230,100 @@ import Footer from '../components/Footer.astro';
         return;
       }
       const when = p.created_at ? new Date(p.created_at).toLocaleDateString('es-PE') : '';
-      box.textContent = `Solicitud de certificación enviada${when ? ' el ' + when : ''} — pendiente de verificación por el dueño.`;
+      const plan = p.plan_name ? ` (${p.plan_name}${p.price ? ' · ' + p.price : ''})` : '';
+      box.textContent = `Solicitud de suscripción${plan} enviada${when ? ' el ' + when : ''} — pendiente de verificación por el dueño.`;
       box.classList.remove('hidden');
+    }
+
+    function applySpecialLink() {
+      const a = $('specialPayLink');
+      if (!a) return;
+      if (SPECIAL_PAY_LINK) {
+        a.href = SPECIAL_PAY_LINK;
+        a.style.display = 'inline-flex';
+      } else {
+        a.style.display = 'none';
+      }
+    }
+
+    function renderPlans() {
+      const box = $('mpPlans');
+      const noPlans = $('mpNoPlans');
+      const tpl = $('mpPlanTpl');
+      const selectedEl = $('paySelected');
+      if (!box || !noPlans || !tpl) return;
+      applySpecialLink();
+      box.innerHTML = '';
+      const available = (MP_PLANS || []).filter(
+        (p) => p && typeof p.link === 'string' && /^https:\/\//i.test(p.link.trim()),
+      );
+      if (!available.length) {
+        noPlans.textContent = 'Los links de MercadoPago aún no están cargados. El dueño los está configurando.';
+        noPlans.classList.remove('hidden');
+        if (selectedPlan?.provider !== 'payoneer' && selectedEl) selectedEl.textContent = '';
+        renderSelectedPlan();
+        return;
+      }
+      noPlans.classList.add('hidden');
+      if (selectedPlan && selectedPlan.provider !== 'payoneer' && !available.some((p) => p.id === selectedPlan.id)) {
+        selectedPlan = null;
+      }
+      if (!selectedPlan && available.length === 1) selectedPlan = available[0];
+      available.forEach((p) => {
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        const nameEl = node.querySelector('[data-plan-name]');
+        const priceEl = node.querySelector('[data-plan-price]');
+        const linkEl = node.querySelector('[data-plan-link]');
+        if (nameEl) nameEl.textContent = p.name || 'YOLA';
+        if (priceEl) priceEl.textContent = `${p.price || ''}${p.period ? ' / ' + p.period : ''}`;
+        if (linkEl) {
+          linkEl.href = p.link.trim();
+          linkEl.addEventListener('click', () => {
+            selectedPlan = { ...p, provider: 'mercadopago' };
+            renderSelectedPlan();
+          });
+        }
+        box.appendChild(node);
+      });
+      renderSelectedPlan();
+    }
+
+    function renderSelectedPlan() {
+      const selectedEl = $('paySelected');
+      const form = $('formPay');
+      if (form) {
+        if (selectedPlan) {
+          form.classList.remove('hidden');
+          form.classList.add('flex');
+        } else {
+          form.classList.add('hidden');
+          form.classList.remove('flex');
+        }
+      }
+      if (selectedEl) {
+        if (!selectedPlan) {
+          selectedEl.textContent = 'Elegí un plan de MercadoPago o una solicitud especial para continuar.';
+        } else if (selectedPlan.provider === 'payoneer') {
+          selectedEl.textContent =
+            'Solicitud especial / empresa: coordinamos el pago manual por Payoneer y el dueño activa el plan.';
+        } else {
+          selectedEl.textContent =
+            `Plan elegido: ${selectedPlan.name} (${selectedPlan.price || ''} / ${selectedPlan.period || ''}). ` +
+            'Pagá en MercadoPago y después tocá “Ya pagué — avisar al dueño”.';
+        }
+      }
     }
 
     function render() {
       const certified = !!state.tier && state.tier !== 'free' && state.status === 'active';
       const sunat = state.tier === 'pro_sunat';
+      const dev = state.tier === 'dev';
       $('planEmoji').textContent = certified ? '😊' : '🥀';
-      $('planName').textContent = certified ? (sunat ? 'YOLA FELIZ + SUNAT' : 'YOLA FELIZ') : 'YOLA POBRE';
+      $('planName').textContent = certified
+        ? (dev ? 'YOLA DEV' : sunat ? 'YOLA FELIZ + SUNAT' : 'YOLA FELIZ')
+        : 'YOLA POBRE';
       $('planSub').textContent = certified
-        ? '$5/mes · sin publicidad · certificada'
+        ? (dev ? 'Plan YOLA DEV activo' : 'S/ 7/mes · sin publicidad · certificada')
         : 'Gratis · con publicidad · sin certificación';
       $('certZone').classList.toggle('hidden', !certified);
       if (certified && state.certExpiry) {
@@ -224,18 +334,7 @@ import Footer from '../components/Footer.astro';
       $('storageBar').style.width = pct + '%';
       $('upgradeZone').classList.toggle('hidden', certified);
       $('upgrade').classList.toggle('hidden', certified);
-      const link = $('payLink');
-      const noLink = $('payNoLink');
-      if (link && noLink) {
-        if (PAY_LINK) {
-          link.href = PAY_LINK;
-          link.classList.remove('hidden');
-          noLink.classList.add('hidden');
-        } else {
-          link.classList.add('hidden');
-          noLink.classList.remove('hidden');
-        }
-      }
+      renderPlans();
       renderPending();
     }
 
@@ -301,21 +400,44 @@ import Footer from '../components/Footer.astro';
       window.location.href = '/';
     });
 
-    // ── Upgrade / solicitud de pago manual Payoneer ──
+    // ── Upgrade / suscripción con MercadoPago ──
     $('btnUpgrade').addEventListener('click', () => {
       const panel = $('payPanel');
       panel.classList.toggle('hidden');
       if (!panel.classList.contains('hidden')) {
-        $('payNote')?.focus();
+        renderSelectedPlan();
       }
+    });
+
+    $('btnSpecialRequest')?.addEventListener('click', () => {
+      selectedPlan = {
+        id: 'special_payoneer',
+        name: 'Pago especial / empresa',
+        price: 'A coordinar',
+        period: '',
+        tier: 'pro',
+        provider: 'payoneer',
+      };
+      renderSelectedPlan();
+      $('payNote')?.focus();
     });
 
     $('formPay')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = $('btnPayConfirm');
+      if (!selectedPlan) {
+        setPayMsg('Elegí un plan y pagá en MercadoPago primero.', 'err');
+        return;
+      }
       const note = $('payNote').value.trim();
       const req = {
-        amount_usd: 5,
+        provider: selectedPlan.provider || 'mercadopago',
+        plan_id: selectedPlan.id || '',
+        plan_name: selectedPlan.name || '',
+        tier: selectedPlan.tier || 'pro',
+        price: selectedPlan.price || '',
+        period: selectedPlan.period || '',
+        currency: 'PEN',
         note,
         created_at: new Date().toISOString(),
       };
@@ -328,10 +450,17 @@ import Footer from '../components/Footer.astro';
         state.user = data.user || state.user;
         state.pending = data.user?.user_metadata?.yola_payment_request || req;
         $('payNote').value = '';
+        selectedPlan = null;
+        renderSelectedPlan();
         renderPending();
-        setPayMsg('Solicitud enviada. El dueño verificará el pago y activará tu certificación.', 'ok');
+        setPayMsg(
+          selectedPlan.provider === 'payoneer'
+            ? 'Solicitud especial registrada. El dueño coordinará el pago manual y activará tu plan.'
+            : 'Aviso enviado. El dueño verificará el pago en MercadoPago y activará tu plan.',
+          'ok',
+        );
       } catch (err) {
-        setPayMsg('No se pudo enviar la solicitud: ' + (err?.message || err), 'err');
+        setPayMsg('No se pudo enviar el aviso: ' + (err?.message || err), 'err');
       } finally {
         btn.disabled = false;
       }
