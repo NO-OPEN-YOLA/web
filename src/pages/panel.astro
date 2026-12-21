@@ -106,6 +106,38 @@ import Footer from '../components/Footer.astro';
             La certificación se renueva mensualmente con la suscripción
           </p>
         </div>
+
+        <!-- Checkout manual Payoneer ($5/mes) -->
+        <div id="payPanel" class="hidden mt-6 border-t border-line/60 pt-6 flex flex-col gap-4">
+          <div>
+            <div class="font-semibold text-sm text-text-main">Pago manual por Payoneer — $5/mes</div>
+            <p class="text-xs text-text-dim mt-1">
+              Transferí $5 USD y enviá la solicitud. El dueño verifica el pago y activa tu
+              certificación (se renueva mes a mes). La suscripción se lee de Supabase;
+              esta solicitud solo avisa para la verificación manual.
+            </p>
+          </div>
+          <a id="payLink" href="#" target="_blank" rel="noopener"
+            class="hidden w-fit items-center rounded-full bg-violet-yola px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors">
+            Ir al enlace de pago Payoneer
+          </a>
+          <p id="payNoLink" class="hidden text-xs text-amber-300">
+            El enlace de pago aún no está configurado. Enviá tu solicitud y el dueño te contacta para coordinar.
+          </p>
+          <form id="formPay" class="flex flex-col gap-3">
+            <input id="payNote" type="text" maxlength="200" placeholder="Nota / referencia de la transferencia (opcional)"
+              class="w-full rounded-xl border border-line bg-white/5 px-4 py-3 text-sm text-text-main outline-none focus:border-violet-yola transition-colors" />
+            <p id="payMsg" class="hidden text-sm rounded-lg px-3 py-2"></p>
+            <div class="flex flex-wrap gap-3 items-center">
+              <button id="btnPayConfirm" type="submit"
+                class="rounded-full border border-violet-yola/60 bg-violet-yola/15 px-5 py-2.5 text-sm font-semibold text-violet-glow hover:bg-violet-yola/25 transition-colors">
+                Ya pagué — enviar solicitud
+              </button>
+              <a href="/donar" class="text-xs text-text-dim hover:text-violet-glow transition-colors">o apoyar el proyecto</a>
+            </div>
+          </form>
+          <div id="payPending" class="hidden rounded-2xl border border-violet-yola/30 bg-violet-yola/10 p-4 text-sm text-violet-glow"></div>
+        </div>
       </section>
     </div>
 
@@ -129,26 +161,114 @@ import Footer from '../components/Footer.astro';
     const sb = supabase();
     const $ = (id) => document.getElementById(id);
 
-    // ── Estado del plan (por ahora local; el backend de suscripciones se
-    // ── conecta aquí cuando el pago esté activo en el .com) ──
-    const state = { tier: 'free', storageUsedGB: 0, certExpiry: null };
+    let PAY_LINK = (import.meta.env.PUBLIC_PAYONEER_PAYMENT_LINK || '').trim();
+    async function loadPayConfig() {
+      if (PAY_LINK) return;
+      try {
+        const r = await fetch('/config.json', { cache: 'no-store' });
+        if (!r.ok) return;
+        const cfg = await r.json();
+        PAY_LINK = String(cfg.payoneer_payment_link || '').trim();
+      } catch { /* sin config: se muestra aviso honesto */ }
+    }
+
+    // Estado real: la suscripción/autorización se lee SIEMPRE de Supabase
+    // (`subscriptions`, RLS solo lee la propia). La solicitud de pago manual
+    // vive en `user_metadata.yola_payment_request` y NO otorga plan por sí sola.
+    const state = {
+      tier: 'free',
+      status: 'free',
+      storageUsedGB: 0,
+      certExpiry: null,
+      pending: null,
+      user: null,
+    };
+
+    function setPayMsg(text, type = 'info') {
+      const el = $('payMsg');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'text-sm rounded-lg px-3 py-2 ' +
+        (type === 'err' ? 'bg-red-500/10 text-red-400'
+          : type === 'ok' ? 'bg-green-500/10 text-green-400'
+            : 'bg-violet-yola/10 text-violet-glow');
+    }
+
+    function renderPending() {
+      const box = $('payPending');
+      if (!box) return;
+      const p = state.pending;
+      if (!p) {
+        box.classList.add('hidden');
+        return;
+      }
+      const when = p.created_at ? new Date(p.created_at).toLocaleDateString('es-PE') : '';
+      box.textContent = `Solicitud de certificación enviada${when ? ' el ' + when : ''} — pendiente de verificación por el dueño.`;
+      box.classList.remove('hidden');
+    }
 
     function render() {
-      const cert = state.tier === 'pro';
-      $('planEmoji').textContent = cert ? '😊' : '🥀';
-      $('planName').textContent = cert ? 'YOLA FELIZ' : 'YOLA POBRE';
-      $('planSub').textContent = cert
+      const certified = !!state.tier && state.tier !== 'free' && state.status === 'active';
+      const sunat = state.tier === 'pro_sunat';
+      $('planEmoji').textContent = certified ? '😊' : '🥀';
+      $('planName').textContent = certified ? (sunat ? 'YOLA FELIZ + SUNAT' : 'YOLA FELIZ') : 'YOLA POBRE';
+      $('planSub').textContent = certified
         ? '$5/mes · sin publicidad · certificada'
         : 'Gratis · con publicidad · sin certificación';
-      $('certZone').classList.toggle('hidden', !cert);
-      if (cert && state.certExpiry) {
+      $('certZone').classList.toggle('hidden', !certified);
+      if (certified && state.certExpiry) {
         $('certExpiry').textContent = 'Vence: ' + state.certExpiry;
       }
       $('storageLabel').textContent = `${state.storageUsedGB} / 10 GB`;
       const pct = Math.min(100, (state.storageUsedGB / 10) * 100);
       $('storageBar').style.width = pct + '%';
-      $('upgradeZone').classList.toggle('hidden', cert);
-      $('upgrade').classList.toggle('hidden', cert);
+      $('upgradeZone').classList.toggle('hidden', certified);
+      $('upgrade').classList.toggle('hidden', certified);
+      const link = $('payLink');
+      const noLink = $('payNoLink');
+      if (link && noLink) {
+        if (PAY_LINK) {
+          link.href = PAY_LINK;
+          link.classList.remove('hidden');
+          noLink.classList.add('hidden');
+        } else {
+          link.classList.add('hidden');
+          noLink.classList.remove('hidden');
+        }
+      }
+      renderPending();
+    }
+
+    async function loadPlan(session) {
+      state.user = session.user || null;
+      state.pending = state.user?.user_metadata?.yola_payment_request || null;
+      const uid = state.user?.id;
+      if (!uid) return;
+      try {
+        const { data: sub, error } = await sb
+          .from('subscriptions')
+          .select('tier,status,current_period_end')
+          .eq('user_id', uid)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (!error && sub) {
+          state.tier = sub.tier || 'free';
+          state.status = sub.status || 'free';
+          state.certExpiry = sub.current_period_end
+            ? new Date(sub.current_period_end).toLocaleDateString('es-PE')
+            : null;
+        }
+      } catch { /* sin red/RLS: fallback YOLA POBRE */ }
+      try {
+        const { data: usage } = await sb
+          .from('storage_usage')
+          .select('used_bytes')
+          .eq('user_id', uid)
+          .maybeSingle();
+        const bytes = Number(usage?.used_bytes || 0);
+        state.storageUsedGB = bytes > 0 ? Number((bytes / (1024 ** 3)).toFixed(2)) : 0;
+      } catch { /* storage opcional */ }
     }
 
     // ── Sesión ──
@@ -167,6 +287,8 @@ import Footer from '../components/Footer.astro';
       } catch { /* storage no disponible */ }
       const next = resolveNext(savedNext);
       if (redirectWithSession(data.session, next)) return;
+      await loadPayConfig();
+      await loadPlan(data.session);
       $('loading').classList.add('hidden');
       $('panelContent').classList.remove('hidden');
       render();
@@ -179,9 +301,40 @@ import Footer from '../components/Footer.astro';
       window.location.href = '/';
     });
 
-    // ── Upgrade (placeholder: aquí va el checkout cuando el pago esté vivo) ──
+    // ── Upgrade / solicitud de pago manual Payoneer ──
     $('btnUpgrade').addEventListener('click', () => {
-      alert('El checkout de YOLA FELIZ se activa próximamente. Tu YOLA ya es tuya; la certificación llega cuando se active el pago.');
+      const panel = $('payPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        $('payNote')?.focus();
+      }
+    });
+
+    $('formPay')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btnPayConfirm');
+      const note = $('payNote').value.trim();
+      const req = {
+        amount_usd: 5,
+        note,
+        created_at: new Date().toISOString(),
+      };
+      btn.disabled = true;
+      try {
+        const { data, error } = await sb.auth.updateUser({
+          data: { yola_payment_request: req },
+        });
+        if (error) throw error;
+        state.user = data.user || state.user;
+        state.pending = data.user?.user_metadata?.yola_payment_request || req;
+        $('payNote').value = '';
+        renderPending();
+        setPayMsg('Solicitud enviada. El dueño verificará el pago y activará tu certificación.', 'ok');
+      } catch (err) {
+        setPayMsg('No se pudo enviar la solicitud: ' + (err?.message || err), 'err');
+      } finally {
+        btn.disabled = false;
+      }
     });
   </script>
 </Base>

@@ -15,8 +15,8 @@ create table if not exists public.subscriptions (
   tier text not null default 'free',
   -- active | past_due | canceled | trialing
   status text not null default 'active',
-  -- precio acordado en centavos (100 = $1 promo, 200 = $2 oficial)
-  amount_cents int not null default 100,
+  -- precio acordado en centavos (500 = $5/mes YOLA FELIZ)
+  amount_cents int not null default 500,
   -- promo lanzamiento: se mantiene $1 hasta que expire este campo
   promo_ends_at timestamptz,
   current_period_start timestamptz not null default now(),
@@ -70,3 +70,41 @@ create or replace view public.my_subscription as
 -- 4. Pro = sync prioritario + sin ads + privacidad extra + protección.
 --    Pro_SUNAT = contrato empresarial (precio aparte, se factura manual).
 -- ══════════════════════════════════════════════════════════════
+
+-- ══════════════════════════════════════════════════════════════════════
+-- 0.1.57 · Activación manual YOLA FELIZ ($5/mes) por el dueño
+-- Flujo: el usuario transfiere por Payoneer y envía su solicitud (se guarda
+-- en auth.users.user_metadata.yola_payment_request). El dueño verifica el pago
+-- y ejecuta esta función con service_role (Dashboard → Edge/SQL con service
+-- role o RPC usando la service_role key):
+--   select public.activate_subscription('<user_uuid>', 'pro', 'active', 500, now() + interval '1 month');
+-- ══════════════════════════════════════════════════════════════════════
+create unique index if not exists subscriptions_user_id_key on public.subscriptions (user_id);
+
+create or replace function public.activate_subscription(
+  uid uuid,
+  p_tier text default 'pro',
+  p_status text default 'active',
+  p_amount_cents int default 500,
+  p_period_end timestamptz default null,
+  p_provider text default 'payoneer'
+) returns void language plpgsql security definer as $$
+begin
+  if auth.role() <> 'service_role' then
+    raise exception 'forbidden: only service_role can activate subscriptions';
+  end if;
+  insert into public.subscriptions
+    (user_id, provider, tier, status, amount_cents, current_period_start, current_period_end, updated_at)
+  values
+    (uid, p_provider, p_tier, p_status, p_amount_cents, now(), p_period_end, now())
+  on conflict (user_id) do update set
+    provider = excluded.provider,
+    tier = excluded.tier,
+    status = excluded.status,
+    amount_cents = excluded.amount_cents,
+    current_period_start = excluded.current_period_start,
+    current_period_end = excluded.current_period_end,
+    updated_at = now();
+end $$;
+
+revoke all on function public.activate_subscription(uuid, text, text, int, timestamptz, text) from public;
