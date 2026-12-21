@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Cerrando sesión — NO-OPEN-YOLA"
+  description="Cerrando sesión de YOLA."
+  noindex
+>
+  <main class="min-h-screen flex items-center justify-center px-5">
+    <div class="glass rounded-3xl p-10 text-center max-w-sm w-full">
+      <div class="w-8 h-8 mx-auto rounded-full border-2 border-violet-yola/30 border-t-violet-yola animate-spin mb-4"></div>
+      <p class="text-text-dim text-sm">Cerrando sesión…</p>
+    </div>
+  </main>
+
+  <script>
+    import { supabase } from '../lib/supabase.js';
+
+    const ALLOWED_HOSTS = new Set([
+      'no-open-yola.org',
+      'www.no-open-yola.org',
+      'www.yolabysayri.com',
+      'yolabysayri.com',
+    ]);
+
+    function safeNext(raw) {
+      if (!raw) return '/';
+      try {
+        const u = new URL(raw);
+        if (u.protocol === 'https:' && ALLOWED_HOSTS.has(u.hostname)) return u.toString();
+      } catch { /* inválido */ }
+      return '/';
+    }
+
+    const target = safeNext(new URLSearchParams(location.search).get('next'));
+    const sb = supabase();
+
+    (async () => {
+      try {
+        await sb.auth.signOut();
+      } catch { /* el logout local ya se intentó; siempre volvemos */ }
+      location.replace(target);
+    })();
+  </script>
+</Base>

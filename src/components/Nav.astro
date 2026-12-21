@@ -33,12 +33,52 @@ const links = [
       }
     </div>
     <div class="flex items-center gap-2 sm:gap-3">
-      <a
-        href="/auth"
-        class="hidden sm:inline-flex items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-text-main hover:border-violet-glow/60 hover:text-violet-glow transition-colors"
-      >
-        Iniciar sesión
-      </a>
+      <div class="hidden sm:block relative">
+        <a
+          data-auth-out
+          href="/auth"
+          class="inline-flex items-center rounded-full border border-line px-4 py-2 text-sm font-semibold text-text-main hover:border-violet-glow/60 hover:text-violet-glow transition-colors"
+        >
+          Iniciar sesión
+        </a>
+        <div data-auth-in class="hidden relative">
+          <button
+            type="button"
+            data-auth-toggle
+            class="inline-flex items-center gap-2 rounded-full border border-line bg-white/5 pl-1.5 pr-3 py-1.5 text-sm font-semibold text-text-main hover:border-violet-glow/60 hover:text-violet-glow transition-colors"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
+            <span data-auth-avatar class="w-6 h-6 rounded-full bg-violet-yola/25 border border-violet-yola/50 text-[11px] font-bold flex items-center justify-center text-violet-glow">U</span>
+            <span data-auth-name class="max-w-[120px] truncate">Usuario</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-text-dim"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div
+            data-auth-menu
+            role="menu"
+            class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl border border-line bg-bg-deep/95 backdrop-blur-xl shadow-2xl p-2 z-50"
+          >
+            <div class="px-3 py-2 border-b border-line/60 mb-1">
+              <div data-auth-name class="font-semibold text-sm text-text-main truncate">—</div>
+              <div data-auth-email class="text-xs text-text-dim truncate">—</div>
+            </div>
+            <a href="/panel/" role="menuitem" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-text-main hover:bg-white/5 transition-colors">
+              Mi YOLA
+            </a>
+            <a href="/historia/" role="menuitem" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-text-main hover:bg-white/5 transition-colors">
+              Historia
+            </a>
+            <button
+              type="button"
+              data-nav-logout
+              role="menuitem"
+              class="mt-1 w-full flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
       <a
         href="/instalar"
         class="hidden sm:inline-flex items-center gap-2 rounded-full bg-violet-yola px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet-yola/25 hover:bg-violet-glow transition-colors"
@@ -63,17 +103,100 @@ const links = [
           </a>
         ))
       }
-      <a href="/auth" class="sm:hidden mt-2 inline-flex items-center justify-center rounded-full border border-line px-4 py-2.5 text-sm font-semibold text-text-main hover:border-violet-glow/60 hover:text-violet-glow transition-colors">
-        Iniciar sesión
-      </a>
+      <div class="sm:hidden mt-2">
+        <a
+          data-auth-out
+          href="/auth"
+          class="inline-flex w-full items-center justify-center rounded-full border border-line px-4 py-2.5 text-sm font-semibold text-text-main hover:border-violet-glow/60 hover:text-violet-glow transition-colors"
+        >
+          Iniciar sesión
+        </a>
+        <div data-auth-in class="hidden rounded-2xl border border-line bg-bg-deep/60 p-3">
+          <div class="flex items-center gap-2 pb-2 mb-1 border-b border-line/60">
+            <span data-auth-avatar class="w-8 h-8 rounded-full bg-violet-yola/25 border border-violet-yola/50 text-xs font-bold flex items-center justify-center text-violet-glow">U</span>
+            <div class="min-w-0">
+              <div data-auth-name class="font-semibold text-sm text-text-main truncate">—</div>
+              <div data-auth-email class="text-xs text-text-dim truncate">—</div>
+            </div>
+          </div>
+          <a href="/panel/" class="block rounded-xl px-2 py-2 text-sm text-text-main hover:bg-white/5 transition-colors">Mi YOLA</a>
+          <a href="/historia/" class="block rounded-xl px-2 py-2 text-sm text-text-main hover:bg-white/5 transition-colors">Historia</a>
+          <button type="button" data-nav-logout class="w-full text-left rounded-xl px-2 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors">Cerrar sesión</button>
+        </div>
+      </div>
     </div>
   </div>
 </header>
 
 <script>
+  import { supabase } from '../lib/supabase.js';
+
   const toggle = document.getElementById('menu-toggle');
   const menu = document.getElementById('mobile-menu');
   toggle?.addEventListener('click', () => {
     menu?.classList.toggle('hidden');
   });
+
+  const sb = supabase();
+  const closeMenus = (except = null) => {
+    document.querySelectorAll('[data-auth-menu]').forEach((m) => {
+      if (m === except) return;
+      m.classList.add('hidden');
+      m.parentElement?.querySelector('[data-auth-toggle]')?.setAttribute('aria-expanded', 'false');
+    });
+  };
+
+  const displayName = (user) => {
+    const meta = user?.user_metadata || {};
+    const raw = meta.full_name || meta.name || meta.display_name || meta.user_name || (user?.email ? user.email.split('@')[0] : '');
+    return String(raw || 'Usuario').trim() || 'Usuario';
+  };
+
+  function render(session) {
+    const logged = !!session;
+    document.querySelectorAll('[data-auth-out]').forEach((el) => { el.style.display = logged ? 'none' : ''; });
+    document.querySelectorAll('[data-auth-in]').forEach((el) => el.classList.toggle('hidden', !logged));
+    if (!logged) {
+      closeMenus();
+      return;
+    }
+    const user = session.user || {};
+    const name = displayName(user);
+    const email = user.email || '';
+    const initial = (name[0] || 'U').toUpperCase();
+    document.querySelectorAll('[data-auth-name]').forEach((el) => { el.textContent = name; });
+    document.querySelectorAll('[data-auth-email]').forEach((el) => { el.textContent = email; });
+    document.querySelectorAll('[data-auth-avatar]').forEach((el) => { el.textContent = initial; });
+    document.querySelectorAll('[data-auth-toggle]').forEach((el) => { el.title = email || name; });
+  }
+
+  document.querySelectorAll('[data-auth-toggle]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menuEl = btn.parentElement?.querySelector('[data-auth-menu]');
+      if (!menuEl) return;
+      const willOpen = menuEl.classList.contains('hidden');
+      closeMenus(menuEl);
+      menuEl.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('[data-auth-in]')) closeMenus();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(); });
+
+  document.querySelectorAll('[data-nav-logout]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try { await sb.auth.signOut(); } catch { /* seguimos al puente de logout */ }
+      // Cierra también la sesión espejo en .com y vuelve a esta página.
+      const back = encodeURIComponent(location.origin + location.pathname);
+      location.href = 'https://www.yolabysayri.com/logout/?next=' + back;
+    });
+  });
+
+  sb.auth.getSession().then(({ data }) => render(data.session));
+  sb.auth.onAuthStateChange((_event, session) => render(session));
 </script>
